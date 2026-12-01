@@ -1,0 +1,5 @@
+.page-title { font-size: 42rpx; font-weight: 700; margin: 14rpx 4rpx 30rpx; }
+.paragraph { line-height: 1.7; margin-bottom: 18rpx; }
+.paragraph:last-child { margin-bottom: 0; }
+.source-row { display: flex; justify-content: space-between; gap: 20rpx; font-size: 24rpx; line-height: 1.8; padding: 8rpx 0; }
+.small { font-size: 22rpx; margin-top: 14rpx; }

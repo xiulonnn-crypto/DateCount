@@ -1,0 +1,13 @@
+page {
+  --color-primary: #426B5A;
+  --color-bg: #F5F7F5;
+  --color-card: #FFFFFF;
+  --color-text: #202923;
+  --color-muted: #78847D;
+  --color-accent: #C6A36B;
+  --color-error: #C54D4D;
+  --radius-card: 28rpx;
+  --space-page: 32rpx;
+  --space-card: 32rpx;
+  --font-body: 28rpx;
+}

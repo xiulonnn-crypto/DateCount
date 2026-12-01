@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/history/history",
+    "pages/about/about"
+  ],
+  "window": {
+    "navigationBarTitleText": "日期有数",
+    "navigationBarBackgroundColor": "#F5F7F5",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F5F7F5"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

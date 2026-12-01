@@ -1,0 +1,87 @@
+<view class="page home">
+  <view class="hero">
+    <view class="eyebrow">DATECOUNT · 日期计算</view>
+    <view class="hero-title">日期有数</view>
+    <view class="hero-subtitle">每一天，都算得明白。</view>
+  </view>
+
+  <view class="mode-tabs" role="tablist">
+    <view wx:for="{{modes}}" wx:key="key" class="mode-tab {{mode === item.key ? 'is-active' : ''}}" data-mode="{{item.key}}" bindtap="onModeTap" role="tab" aria-selected="{{mode === item.key}}">{{item.label}}</view>
+  </view>
+
+  <view class="card input-card">
+    <view class="section-title">{{mode === 'interval' ? '选择两个日期' : mode === 'shift' ? '设置推算条件' : '选择工作日区间'}}</view>
+    <block wx:if="{{mode !== 'shift'}}">
+      <view class="date-grid">
+        <view class="date-field {{activeDateField === 'start' ? 'selected' : ''}}" data-field="start" bindtap="onDateFocus">
+          <view class="field-label">开始日期</view>
+          <picker mode="date" value="{{start}}" start="1900-01-01" end="2099-12-31" data-field="start" bindchange="onDateChange"><view class="date-value">{{start}} <text class="chevron">⌄</text></view></picker>
+        </view>
+        <view class="date-field {{activeDateField === 'end' ? 'selected' : ''}}" data-field="end" bindtap="onDateFocus">
+          <view class="field-label">结束日期</view>
+          <picker mode="date" value="{{end}}" start="1900-01-01" end="2099-12-31" data-field="end" bindchange="onDateChange"><view class="date-value">{{end}} <text class="chevron">⌄</text></view></picker>
+        </view>
+      </view>
+      <view class="input-actions">
+        <view class="text-button" bindtap="onSwap">交换日期</view>
+        <view class="text-button" bindtap="onResetToday">恢复今天</view>
+      </view>
+      <view class="switch-line"><text>首尾均计入</text><switch checked="{{includeBoth}}" color="#426B5A" bindchange="onIncludeBoth" /></view>
+      <view wx:if="{{mode === 'workday'}}" class="policy-field">
+        <view class="field-label">计算口径</view>
+        <picker range="{{policyOptions}}" value="{{policyIndex}}" bindchange="onPolicyChange"><view class="policy-value">{{policy === 'official' ? '中国内地法定节假日及调休' : '普通周一至周五'}} <text class="chevron">⌄</text></view></picker>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="date-field" data-field="base">
+        <view class="field-label">基准日期</view>
+        <picker mode="date" value="{{base}}" start="1900-01-01" end="2099-12-31" data-field="base" bindchange="onDateChange"><view class="date-value">{{base}} <text class="chevron">⌄</text></view></picker>
+      </view>
+      <view class="input-actions"><view class="text-button" bindtap="onResetToday">恢复今天</view></view>
+      <view class="field-label shift-label">推算方向</view>
+      <view class="segmented"><view class="segment {{direction === 'before' ? 'active' : ''}}" data-direction="before" bindtap="onDirectionTap">之前</view><view class="segment {{direction === 'after' ? 'active' : ''}}" data-direction="after" bindtap="onDirectionTap">之后</view></view>
+      <view class="field-label shift-label">推算数量</view>
+      <view class="amount-row"><input class="amount-input" type="number" value="{{amountText}}" placeholder="输入非负整数" bindinput="onAmountInput" /><view class="segmented unit-choice"><view class="segment {{unit === 'day' ? 'active' : ''}}" data-unit="day" bindtap="onUnitTap">天</view><view class="segment {{unit === 'week' ? 'active' : ''}}" data-unit="week" bindtap="onUnitTap">周</view></view></view>
+    </block>
+  </view>
+
+  <view class="quick-section">
+    <view class="quick-title">{{mode === 'shift' ? '快捷天数' : '快捷日期'}} <text wx:if="{{mode !== 'shift'}}" class="quick-hint">作用于{{activeDateField === 'start' ? '开始' : '结束'}}日期</text></view>
+    <scroll-view scroll-x="{{true}}" class="quick-scroll" enable-flex="{{true}}">
+      <view class="quick-list" wx:if="{{mode === 'shift'}}"><view wx:for="{{quickAmounts}}" wx:key="*this" class="quick-chip" data-amount="{{item}}" bindtap="onQuickAmount">{{item}} 天</view></view>
+      <view class="quick-list" wx:else><view wx:for="{{dateOptions}}" wx:key="key" class="quick-chip" data-kind="{{item.key}}" bindtap="onQuickDate">{{item.label}}</view></view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{mode === 'shift'}}" class="quick-section shift-date-quick">
+    <view class="quick-title">基准日期快捷选择</view>
+    <scroll-view scroll-x="{{true}}" class="quick-scroll" enable-flex="{{true}}"><view class="quick-list"><view wx:for="{{dateOptions}}" wx:key="key" class="quick-chip" data-kind="{{item.key}}" bindtap="onQuickDate">{{item.label}}</view></view></scroll-view>
+  </view>
+
+  <view wx:if="{{error}}" class="card error-card"><view class="error">{{error}}</view><button wx:if="{{mode === 'workday' && policy === 'official'}}" class="button-secondary fallback-button" bindtap="useWeekdayPolicy">切换为普通周一至周五</button></view>
+
+  <view wx:if="{{hasResult}}" class="card result-card">
+    <view class="result-overline">{{mode === 'interval' ? '相隔天数' : mode === 'shift' ? '推算结果' : '工作日数量'}}</view>
+    <view class="result-main"><text class="result-number {{mode === 'shift' ? 'date-number' : ''}}">{{headline}}</text><text class="result-unit">{{resultUnit}}</text></view>
+    <view class="result-subline">{{subline}}</view>
+    <view wx:if="{{mode === 'interval'}}" class="result-stats"><view><text class="stat-number">{{weekdays}}</text><text class="stat-label">周一至周五</text></view><view><text class="stat-number">{{weekends}}</text><text class="stat-label">周末</text></view></view>
+    <view wx:if="{{mode === 'workday'}}" class="result-stats"><view><text class="stat-number">{{total}}</text><text class="stat-label">自然日</text></view><view><text class="stat-number">{{nonWorkdays}}</text><text class="stat-label">非工作日</text></view></view>
+  </view>
+
+  <view wx:if="{{hasResult && mode === 'interval'}}" class="card timeline-card">
+    <view class="section-title">日期区间</view>
+    <view class="timeline"><view class="timeline-end"><view class="timeline-dot"></view><view>{{start}}</view><view class="muted">{{startWeekday}}</view></view><view class="timeline-line"></view><view class="timeline-end right"><view class="timeline-dot"></view><view>{{end}}</view><view class="muted">{{endWeekday}}</view></view></view>
+  </view>
+
+  <view wx:if="{{hasResult && mode === 'workday'}}" class="card ratio-card">
+    <view class="section-title">工作日占比</view>
+    <view class="ratio-track"><view class="ratio-fill" style="width: {{ratioWidth}}"></view></view>
+    <view class="ratio-legend"><text>工作日 {{workdays}} 天</text><text>非工作日 {{nonWorkdays}} 天</text></view>
+    <view wx:if="{{policy === 'official' && affected.length}}" class="affected"><view class="field-label">涉及的节假日与补班</view><view wx:for="{{affected}}" wx:key="date" class="affected-row"><text>{{item.date}} · {{item.label}}</text><text>{{item.kind === 'makeup' ? '补班' : '放假'}}</text></view></view>
+  </view>
+
+  <view wx:if="{{hasResult}}" class="action-section"><button class="button-primary action-button" bindtap="onCopy">复制结果</button><button class="button-secondary action-button" open-type="share" data-intent="result">分享结果</button><button class="button-secondary action-button" bindtap="onSave">保存记录</button></view>
+  <ad-slot />
+  <view class="footer-links"><view bindtap="goHistory">历史记录</view><view bindtap="goAbout">说明与数据来源</view></view>
+  <view class="method-note">{{mode === 'shift' ? '基准日不计为第 1 天。' : '默认排除较早日期、计入较晚日期；首尾均计入时两端都算。'}}<text wx:if="{{mode === 'workday'}}">法定口径仅支持已核实的 2025—2027 年安排。</text></view>
+</view>

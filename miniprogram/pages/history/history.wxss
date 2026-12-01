@@ -1,0 +1,12 @@
+.history-header { display: flex; justify-content: space-between; align-items: center; margin: 14rpx 4rpx 30rpx; }
+.title { font-size: 42rpx; font-weight: 700; }
+.subtitle { font-size: 24rpx; margin-top: 8rpx; }
+.empty-state { text-align: center; padding: 90rpx 24rpx; }
+.empty-icon { color: var(--color-primary); font-size: 70rpx; margin-bottom: 20rpx; }
+.small { font-size: 23rpx; margin-top: 14rpx; }
+.record { display: flex; align-items: center; gap: 20rpx; }
+.record-info { flex: 1; min-width: 0; }
+.record-mode { color: var(--color-primary); font-size: 23rpx; font-weight: 700; margin-bottom: 12rpx; }
+.record-summary { line-height: 1.5; overflow-wrap: break-word; }
+.record-hint { font-size: 22rpx; margin-top: 12rpx; }
+.delete { color: var(--color-error); font-size: 24rpx; padding: 14rpx 0 14rpx 18rpx; }

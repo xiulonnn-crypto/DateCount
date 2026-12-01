@@ -1,0 +1,14 @@
+{
+  "description": "日期有数原生微信小程序",
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "projectname": "DateCount",
+  "appid": "touristappid",
+  "setting": {
+    "useCompilerPlugins": ["typescript"],
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": true
+  }
+}

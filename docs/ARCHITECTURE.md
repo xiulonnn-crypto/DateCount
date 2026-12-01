@@ -1,0 +1,17 @@
+# 技术架构
+
+原生微信小程序，`project.config.json` 指向 `miniprogram/` 并开启 TypeScript 编译插件。`app.json` 声明首页、历史和说明页。无服务端、云数据库或运行时 NPM 依赖。
+
+## 分层
+
+- `core/date-engine.ts`：公历日期校验、UTC 日期序号、区间、星期、推算；只接收日期字符串，不接触时区时间戳。
+- `core/holiday-provider.ts` 与 `data/holidays/*.json`：已核实的官方年度数据、覆盖检查、数据自检。`core/workday-engine.ts` 根据口径统计。
+- `core/quick-dates.ts`：设备当前日期对应的快捷日期，春节读取 provider。
+- `services/storage.ts`：微信 Storage 适配、schemaVersion 1、去重与恢复；`services/share.ts`：分享参数编解码与校验；`services/analytics.ts`：仅本地开发日志。
+- `pages/`：输入状态和视图模型；`components/ad-slot/`：广告启停及错误隐藏。广告不参与核心计算。
+
+## 关键约定
+
+业务日期 `YYYY-MM-DD`，支持 1900—2099。区间排序后默认排除较早日、计入较晚日，开启首尾均计入则两端都算。法定工作日查询跨越任何未收录年度时返回 `uncovered`，不提供似是而非的数字。分享链接含版本号与用户主动选定的当前参数，不含历史或计算结果；接收后重新计算。
+
+设计值集中在 `styles/tokens.wxss`。首版只实现浅色主题；后续抽象以实际第二款产品需求为准。

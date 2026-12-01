@@ -1,0 +1,16 @@
+{
+  "name": "datecount",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "miniprogram-api-typings": "^5.2.3",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

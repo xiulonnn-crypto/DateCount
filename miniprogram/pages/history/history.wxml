@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="history-header"><view><view class="title">历史记录</view><view class="muted subtitle">仅保存在当前设备，最多 20 条</view></view><view wx:if="{{records.length}}" class="text-button" bindtap="clearAll">清空</view></view>
+  <view wx:if="{{warning}}" class="card error">{{warning}}</view>
+  <view wx:if="{{!records.length}}" class="card empty-state"><view class="empty-icon">◷</view><view>还没有记录</view><view class="muted small">保存、复制或分享有效结果后会出现在这里</view></view>
+  <view wx:for="{{records}}" wx:key="key" class="card record">
+    <view class="record-info" data-index="{{index}}" bindtap="restore"><view class="record-mode">{{item.params.mode === 'interval' ? '相隔天数' : item.params.mode === 'shift' ? '日期推算' : '工作日'}}</view><view class="record-summary">{{item.summary}}</view><view class="muted record-hint">点击恢复计算</view></view>
+    <view class="delete" data-index="{{index}}" bindtap="remove">删除</view>
+  </view>
+</view>
