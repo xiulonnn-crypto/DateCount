@@ -1,16 +1,9 @@
 <view class="page home">
-  <view class="hero">
-    <view class="eyebrow">DATECOUNT · 日期计算</view>
-    <view class="hero-title">日期有数</view>
-    <view class="hero-subtitle">每一天，都算得明白。</view>
-  </view>
-
   <view class="mode-tabs" role="tablist">
     <view wx:for="{{modes}}" wx:key="key" class="mode-tab {{mode === item.key ? 'is-active' : ''}}" data-mode="{{item.key}}" bindtap="onModeTap" role="tab" aria-selected="{{mode === item.key}}">{{item.label}}</view>
   </view>
 
   <view class="card input-card">
-    <view class="section-title">{{mode === 'interval' ? '选择两个日期' : mode === 'shift' ? '设置推算条件' : '选择工作日区间'}}</view>
     <block wx:if="{{mode !== 'shift'}}">
       <view class="date-grid">
         <view class="date-field {{activeDateField === 'start' ? 'selected' : ''}}" data-field="start" bindtap="onDateFocus">
@@ -81,7 +74,7 @@
   </view>
 
   <view wx:if="{{hasResult}}" class="action-section"><button class="button-primary action-button" bindtap="onCopy">复制结果</button><button class="button-secondary action-button" open-type="share" data-intent="result">分享结果</button><button class="button-secondary action-button" bindtap="onSave">保存记录</button></view>
-  <ad-slot />
+  <ad-slot wx:if="{{showResultAd}}" />
   <view class="footer-links"><view bindtap="goHistory">历史记录</view><view bindtap="goAbout">说明与数据来源</view></view>
   <view class="method-note">{{mode === 'shift' ? '基准日不计为第 1 天。' : '默认排除较早日期、计入较晚日期；首尾均计入时两端都算。'}}<text wx:if="{{mode === 'workday'}}">法定口径仅支持已核实的 2025—2027 年安排。</text></view>
 </view>

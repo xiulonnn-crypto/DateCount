@@ -1,4 +1,5 @@
 import { calculateInterval, localToday, shiftDate, weekdayLabel, type Direction, type ShiftUnit } from "../../core/date-engine";
+import { showResultAd } from "../../config/ad-config";
 import { quickDate, type QuickDateKind } from "../../core/quick-dates";
 import { parseNonNegativeInteger } from "../../core/validators";
 import { calculateWorkdays, type WorkdayPolicy } from "../../core/workday-engine";
@@ -21,6 +22,7 @@ const quickAmounts = [7, 30, 90, 100, 365];
 Page({
   data: {
     modes: modeTabs, dateOptions, quickAmounts,
+    showResultAd,
     policyOptions: ["普通周一至周五", "中国内地法定节假日及调休"],
     mode: "interval" as Mode,
     start: localToday(), end: localToday(), base: localToday(),
