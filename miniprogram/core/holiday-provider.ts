@@ -1,6 +1,4 @@
-import holiday2025 from "../data/holidays/2025.json";
-import holiday2026 from "../data/holidays/2026.json";
-import holiday2027 from "../data/holidays/2027.json";
+import { holidayData } from "../data/holidays/compiled";
 import { fromDayNumber, parseDate, toDayNumber } from "./date-engine";
 
 export interface HolidayRange { name: string; start: string; end: string }
@@ -15,7 +13,7 @@ export interface HolidayYear {
 }
 export type HolidayOverride = { kind: "holiday" | "makeup"; name: string };
 
-const officialYears: HolidayYear[] = [holiday2025, holiday2026, holiday2027];
+const officialYears: HolidayYear[] = holidayData;
 const byYear = new Map(officialYears.map((entry) => [entry.year, entry]));
 
 export function getHolidayYear(year: number): HolidayYear | undefined { return byYear.get(year); }

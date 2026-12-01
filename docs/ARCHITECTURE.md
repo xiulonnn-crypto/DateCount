@@ -5,7 +5,7 @@
 ## 分层
 
 - `core/date-engine.ts`：公历日期校验、UTC 日期序号、区间、星期、推算；只接收日期字符串，不接触时区时间戳。
-- `core/holiday-provider.ts` 与 `data/holidays/*.json`：已核实的官方年度数据、覆盖检查、数据自检。`core/workday-engine.ts` 根据口径统计。
+- `data/holidays/*.json` 是已核实年度数据的维护源。`scripts/sync-holidays.mjs` 生成 `data/holidays/compiled.ts`，供 `core/holiday-provider.ts` 在微信运行时加载；`npm run check` 验证两者一致。`core/workday-engine.ts` 根据口径统计。
 - `core/quick-dates.ts`：设备当前日期对应的快捷日期，春节读取 provider。
 - `services/storage.ts`：微信 Storage 适配、schemaVersion 1、去重与恢复；`services/share.ts`：分享参数编解码与校验；`services/analytics.ts`：仅本地开发日志。
 - `pages/`：输入状态和视图模型；`components/ad-slot/`：广告启停及错误隐藏。广告不参与核心计算。

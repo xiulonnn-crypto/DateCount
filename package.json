@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "sync:holidays": "node scripts/sync-holidays.mjs",
+    "check:holidays": "node scripts/sync-holidays.mjs --check",
     "test": "node --import tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run check:holidays && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
