@@ -4,7 +4,8 @@ import { isValidParams, type CalculationParams } from "./storage";
 export function buildResultSharePath(params: CalculationParams): string {
   if (!isValidParams(params)) throw new Error("无法分享无效计算参数");
   const payload = encodeURIComponent(JSON.stringify({ v: 1, p: params }));
-  return `/pages/index/index?result=${payload}`;
+  const route = params.mode === "shift" ? "offset" : params.mode;
+  return `/pages/${route}/index?result=${payload}`;
 }
 
 export function parseResultShare(raw: string | undefined): CalculationParams | undefined {

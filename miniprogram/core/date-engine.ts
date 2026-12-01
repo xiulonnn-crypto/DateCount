@@ -11,7 +11,7 @@ const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const WEEK_LABELS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
 export class DateValidationError extends Error {
-  constructor(message: string) {
+  constructor(message: string, readonly code: "invalid_input" | "out_of_range" = "invalid_input") {
     super(message);
     this.name = "DateValidationError";
   }
@@ -24,7 +24,7 @@ export function parseDate(value: string): { year: number; month: number; day: nu
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  if (value < MIN_DATE || value > MAX_DATE) throw new DateValidationError("日期仅支持 1900—2099 年");
+  if (value < MIN_DATE || value > MAX_DATE) throw new DateValidationError("日期仅支持 1900—2099 年", "out_of_range");
   const utc = new Date(Date.UTC(year, month - 1, day));
   if (utc.getUTCFullYear() !== year || utc.getUTCMonth() + 1 !== month || utc.getUTCDate() !== day) {
     throw new DateValidationError("日期不存在，请重新选择");
@@ -38,7 +38,7 @@ export function toDayNumber(value: DateString): number {
 }
 
 export function fromDayNumber(dayNumber: number): DateString {
-  if (!Number.isSafeInteger(dayNumber) || dayNumber < MIN_DAY || dayNumber > MAX_DAY) throw new DateValidationError("日期超出支持范围");
+  if (!Number.isSafeInteger(dayNumber) || dayNumber < MIN_DAY || dayNumber > MAX_DAY) throw new DateValidationError("日期超出支持范围", "out_of_range");
   const result = new Date(dayNumber * DAY_MS).toISOString().slice(0, 10);
   parseDate(result);
   return result;
@@ -69,7 +69,7 @@ export function shiftDate(base: DateString, direction: Direction, amount: number
   if (unit !== "day" && unit !== "week") throw new DateValidationError("请选择天或周");
   if (!Number.isSafeInteger(amount) || amount < 0) throw new DateValidationError("推算数量须为非负整数");
   const days = amount * (unit === "week" ? 7 : 1);
-  if (!Number.isSafeInteger(days)) throw new DateValidationError("推算数量超出范围");
+  if (!Number.isSafeInteger(days)) throw new DateValidationError("推算数量超出范围", "out_of_range");
   return addDays(base, direction === "before" ? -days : days);
 }
 

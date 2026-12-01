@@ -1,5 +1,1 @@
-{
-  "navigationBarTitleText": "日期有数",
-  "usingComponents": { "ad-slot": "/components/ad-slot/ad-slot" },
-  "componentPlaceholder": { "ad-slot": "view" }
-}
+{ "navigationBarTitleText": "日期有数" }
