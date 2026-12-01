@@ -33,3 +33,23 @@ test("同一天与反向区间遵守首尾计入规则", () => {
     assert.deepEqual([empty.total, inclusive.total, inclusive.workdays, reverse.workdays], [0, 1, 1, 53]);
   }
 });
+
+test("三年官方补班及工作日放假按通知覆盖普通星期", () => {
+  for (const [makeup, holiday] of [
+    ["2025-01-26", "2025-01-01"],
+    ["2026-01-04", "2026-01-01"],
+    ["2027-02-14", "2027-06-09"],
+  ]) {
+    const makeupResult = calculateWorkdays(makeup, makeup, true, "official");
+    const holidayResult = calculateWorkdays(holiday, holiday, true, "official");
+    assert.equal(makeupResult.status, "ok");
+    assert.equal(holidayResult.status, "ok");
+    if (makeupResult.status === "ok" && holidayResult.status === "ok") {
+      assert.deepEqual([makeupResult.workdays, makeupResult.affected[0].kind], [1, "makeup"]);
+      assert.deepEqual([holidayResult.workdays, holidayResult.affected[0].kind], [0, "holiday"]);
+    }
+  }
+  const crossYear = calculateWorkdays("2026-12-31", "2027-01-02", false, "official");
+  assert.equal(crossYear.status, "ok");
+  if (crossYear.status === "ok") assert.deepEqual([crossYear.total, crossYear.workdays], [2, 0]);
+});

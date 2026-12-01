@@ -4,11 +4,10 @@ import { trackEvent } from "../../services/analytics";
 Component({
   data: { visible: showResultAd, unitId: adConfig.resultAdUnitId },
   methods: {
-    onLoad() { trackEvent("ad_load_success"); if (adConfig.debugMode) console.info("[DateCount ad] loaded"); },
-    onError(event: any) {
+    onLoad() { trackEvent("ad_load_success"); },
+    onError() {
       this.setData({ visible: false });
       trackEvent("ad_load_failed");
-      if (adConfig.debugMode) console.warn("[DateCount ad] failed", event.detail?.errCode);
     },
   },
 });

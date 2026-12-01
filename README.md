@@ -22,7 +22,7 @@
 ## 正式配置
 
 - **AppID：**在微信开发者工具“详情／基本信息”中设为账号的真实 AppID，或在本地私有项目配置中覆盖占位值；核对 `project.config.json` 的 `miniprogramRoot` 为 `miniprogram/`。
-- **广告位：**在 `miniprogram/config/ad-config.ts` 填写自己的 Banner 广告位 ID 并启用 `adsEnabled`；`debugMode` 可用于开发日志。无 ID 时组件不渲染，加载失败时隐藏。启用前确认流量主资格和平台最新组件规则。
+- **广告位：**在 `miniprogram/config/ad-config.ts` 填写自己的 Banner 广告位 ID 并启用 `adsEnabled`；`debugMode` 为预留配置，当前版本不输出调试日志。无 ID 时组件不渲染，加载失败时隐藏。启用前确认流量主资格和平台最新组件规则。
 - **节假日：**对照国务院办公厅年度通知，按 `miniprogram/data/holidays/` 的年度格式新增 JSON；填来源、发布日期、核对日期、春节初一、放假区间和补班日期。运行 `npm run sync:holidays` 生成运行时 TypeScript 数据，更新 `docs/DATA_SOURCES.md`，增加对应测试后再开放新年度。不得推测未公布年份。
 - **隐私：**按实际启用的微信分享、剪贴板、广告和统计能力，在小程序管理后台核对用户隐私保护指引；产品内“说明与数据来源”应与后台声明保持一致。
 

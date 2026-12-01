@@ -1,3 +1,6 @@
 {
-  "rules": [{ "action": "allow", "page": "*" }]
+  "rules": [
+    { "action": "disallow", "page": "pages/history/history" },
+    { "action": "allow", "page": "*" }
+  ]
 }

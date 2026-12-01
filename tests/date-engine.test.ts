@@ -46,3 +46,15 @@ test("自然日结果不受设备时区及夏令时影响", () => {
     else process.env.TZ = original;
   }
 });
+
+test("支持范围端点、世纪闰年及推算溢出", () => {
+  assert.deepEqual(parseDate("1900-01-01"), { year: 1900, month: 1, day: 1 });
+  assert.deepEqual(parseDate("2099-12-31"), { year: 2099, month: 12, day: 31 });
+  assert.equal(shiftDate("2000-02-28", "after", 1, "day"), "2000-02-29");
+  assert.equal(shiftDate("2024-03-01", "before", 1, "day"), "2024-02-29");
+  assert.equal(calculateInterval("2026-01-31", "2026-02-01", false).total, 1);
+  assert.throws(() => shiftDate("1900-01-01", "before", 1, "day"));
+  assert.throws(() => shiftDate("2099-12-31", "after", 1, "week"));
+  assert.throws(() => shiftDate("2026-01-01", "after", -1, "week"));
+  assert.throws(() => shiftDate("2026-01-01", "after", Number.MAX_SAFE_INTEGER, "week"));
+});
