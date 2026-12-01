@@ -1,6 +1,6 @@
 <view class="page about">
   <view class="page-title">说明与数据来源</view>
   <view class="card"><view class="section-title">计算规则</view><view class="paragraph">日期间隔默认排除较早日期、计入较晚日期；开启“首尾均计入”后两端都计算。同一天分别是 0 天或 1 天。交换日期不会改变绝对天数。</view><view class="paragraph">日期推算不将基准日算作第 1 天。普通工作日只按周一至周五计算；法定口径加入国务院办公厅公布的放假及补班安排。</view></view>
-  <view class="card"><view class="section-title">法定工作日数据</view><view class="paragraph">已核实并内置中国内地 2025、2026、2027 年的国务院办公厅放假调休通知。区间超出这些年度时，不提供法定工作日数字。</view><view wx:for="{{sources}}" wx:key="year" class="source-row"><text>{{item.year}} 年国务院办公厅通知</text><text class="text-button" data-year="{{item.year}}" bindtap="copySource">复制链接</text></view><view class="muted small">数据核对：2026-12-01。详细覆盖范围见项目 DATA_SOURCES.md。</view></view>
+  <view class="card"><view class="section-title">法定工作日数据</view><view class="paragraph">已核实并内置中国内地 2025、2026、2027 年的国务院办公厅放假调休通知。区间超出这些年度时，不提供法定工作日数字。</view><view wx:for="{{sources}}" wx:key="year" class="source-row"><text>{{item.year}} 年国务院办公厅通知</text><text class="text-button" data-year="{{item.year}}" bindtap="copySource">复制链接</text></view><view class="muted small">数据核对：2026-12-01。点击对应年份可复制官方通知链接。</view></view>
   <view class="card"><view class="section-title">本地记录与隐私</view><view class="paragraph">计算在设备本地完成，无需登录。历史记录保存在微信本地存储，最多 20 条；可在历史页面删除或清空。普通分享不带日期；点击“分享结果”才会将当前参数放进分享链接。</view><view class="paragraph">如启用微信广告，广告展示及相关数据处理依微信平台规则进行。项目不会自行上传日期、历史记录或身份标识。正式上线时，请以小程序管理后台的用户隐私保护指引及实际广告配置为准。</view></view>
 </view>
