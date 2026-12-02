@@ -3,13 +3,21 @@ import { localToday, weekdayLabel } from "../../core/date-engine";
 import { publicEvents } from "../../data/public-events";
 import { deleteCountdown, pinCountdown, readCountdown } from "../../services/countdown-storage";
 import { trackBusinessEvent } from "../../services/analytics";
+import { scheduleNextLocalDay } from "../../services/day-refresh";
 
 Page({
+  midnightTimer: undefined as ReturnType<typeof setTimeout> | undefined,
   data: { id: "", publicId: "", title: "", date: "", originalDate: "", weekday: "", days: "0", status: "",
     repeat: "", category: "", source: "", note: "", isPinned: false, progress: null as ReturnType<typeof eventView>["progress"] | null,
     error: "", publicSource: "" },
   onLoad(query: Record<string, string>) { this.setData({ id: query.id ?? "", publicId: query.public ?? "" }); },
-  onShow() { this.refresh(); },
+  onShow() { this.refresh(); this.scheduleRefresh(); },
+  onHide() { if (this.midnightTimer) clearTimeout(this.midnightTimer); },
+  onUnload() { if (this.midnightTimer) clearTimeout(this.midnightTimer); },
+  scheduleRefresh() {
+    if (this.midnightTimer) clearTimeout(this.midnightTimer);
+    this.midnightTimer = scheduleNextLocalDay(() => { this.refresh(); this.scheduleRefresh(); });
+  },
   refresh() {
     try {
       const today = localToday();

@@ -6,6 +6,7 @@ import { deleteCountdown, pinCountdown, readCountdown, saveCountdown } from "../
 import type { StorageAdapter } from "../miniprogram/services/storage";
 import { trackBusinessEvent } from "../miniprogram/services/analytics";
 import { publicEventView } from "../miniprogram/data/public-events";
+import { millisecondsUntilNextLocalDay } from "../miniprogram/services/day-refresh";
 
 const today = "2026-12-02";
 const draft: EventDraft = { title: " 春节旅行 ", eventType: "countdown", targetDate: "2027-02-06", categoryId: "travel", repeatRule: "none", isPinned: false, source: "manual" };
@@ -84,4 +85,7 @@ test("业务埋点只接受有限维度，不泄露私人内容", () => {
 });
 test("公共事件超出支持范围时不显示虚假日期", () => {
   assert.equal(publicEventView("2099-12-26").length, 0);
+});
+test("跨日刷新定时落在本地次日零点之后", () => {
+  assert.equal(millisecondsUntilNextLocalDay(new Date(2026, 11, 2, 23, 59, 59)), 2000);
 });

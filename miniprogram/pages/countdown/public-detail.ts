@@ -3,7 +3,9 @@ import { nextOccurrence } from "../../core/countdown";
 import { publicEvents } from "../../data/public-events";
 import { readCountdown } from "../../services/countdown-storage";
 import { trackBusinessEvent } from "../../services/analytics";
+import { scheduleNextLocalDay } from "../../services/day-refresh";
 Page({
+  midnightTimer: undefined as ReturnType<typeof setTimeout> | undefined,
   data: { id: "", title: "", date: "", weekday: "", days: 0, source: "", error: "" },
   onLoad(query: Record<string, string>) {
     const item = publicEvents.find((e) => e.id === query.id);
@@ -15,12 +17,19 @@ Page({
     } catch { this.setData({ error: "该日期已超出支持范围" }); }
   },
   onShow() {
+    this.scheduleRefresh();
     if (!this.data.id) return;
     const item = publicEvents.find((e) => e.id === this.data.id)!;
     try {
       const today = localToday(); const date = nextOccurrence(item.date, today);
       this.setData({ date, weekday: weekdayLabel(date), days: toDayNumber(date) - toDayNumber(today), error: "" });
     } catch { this.setData({ error: "该日期已超出支持范围" }); }
+  },
+  onHide() { if (this.midnightTimer) clearTimeout(this.midnightTimer); },
+  onUnload() { if (this.midnightTimer) clearTimeout(this.midnightTimer); },
+  scheduleRefresh() {
+    if (this.midnightTimer) clearTimeout(this.midnightTimer);
+    this.midnightTimer = scheduleNextLocalDay(() => { this.onShow(); });
   },
   onAdd() {
     try {

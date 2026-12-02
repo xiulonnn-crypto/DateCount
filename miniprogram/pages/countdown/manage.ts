@@ -1,10 +1,18 @@
 import { eventView, sortEvents } from "../../core/countdown";
 import { localToday } from "../../core/date-engine";
 import { readCountdown } from "../../services/countdown-storage";
+import { scheduleNextLocalDay } from "../../services/day-refresh";
 Page({
+  midnightTimer: undefined as ReturnType<typeof setTimeout> | undefined,
   data: { rows: [] as Array<{ id: string; title: string; targetDate: string; categoryId: string; days: number; status: string; isPinned: boolean }>, filter: "all", error: "",
     categories: [{ id: "all", label: "全部" }, { id: "anniversary", label: "纪念日" }, { id: "exam", label: "考试" }, { id: "birthday", label: "生日" }, { id: "travel", label: "旅行" }, { id: "work", label: "工作" }, { id: "life", label: "生活" }, { id: "other", label: "其他" }] },
-  onShow() { this.refresh(); },
+  onShow() { this.refresh(); this.scheduleRefresh(); },
+  onHide() { if (this.midnightTimer) clearTimeout(this.midnightTimer); },
+  onUnload() { if (this.midnightTimer) clearTimeout(this.midnightTimer); },
+  scheduleRefresh() {
+    if (this.midnightTimer) clearTimeout(this.midnightTimer);
+    this.midnightTimer = scheduleNextLocalDay(() => { this.refresh(); this.scheduleRefresh(); });
+  },
   refresh() {
     try {
       const today = localToday(); const events = sortEvents(readCountdown().events, today);

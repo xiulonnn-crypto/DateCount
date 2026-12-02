@@ -5,6 +5,7 @@ import { readCountdown } from "../../services/countdown-storage";
 import { setPendingDraft } from "../../services/event-navigation";
 import { trackBusinessEvent } from "../../services/analytics";
 import { adConfig, showCountdownAd } from "../../config/ad-config";
+import { scheduleNextLocalDay } from "../../services/day-refresh";
 
 const categoryOptions = [
   { id: "all", label: "全部" }, { id: "anniversary", label: "纪念日" },
@@ -29,9 +30,7 @@ Page({
   onUnload() { if (this.midnightTimer) clearTimeout(this.midnightTimer); },
   scheduleMidnightRefresh() {
     if (this.midnightTimer) clearTimeout(this.midnightTimer);
-    const now = new Date();
-    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
-    this.midnightTimer = setTimeout(() => { this.refresh(true); this.scheduleMidnightRefresh(); }, next.getTime() - now.getTime());
+    this.midnightTimer = scheduleNextLocalDay(() => { this.refresh(true); this.scheduleMidnightRefresh(); });
   },
   refresh(trackView = false) {
     const today = localToday();
