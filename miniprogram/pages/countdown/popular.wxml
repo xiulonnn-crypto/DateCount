@@ -1,0 +1,1 @@
+<view class="list-page"><view class="hint">以下日期按公历固定日期滚动计算；不代表法定假期安排。</view><view wx:for="{{rows}}" wx:key="id" class="item" data-id="{{item.id}}" bindtap="onDetail"><view class="info"><view>{{item.title}}</view><small>{{item.date}}</small></view><view class="days">{{item.days}}<small>{{item.days === 0 ? '今天' : '天后'}}</small></view><view>›</view></view></view>

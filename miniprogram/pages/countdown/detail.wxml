@@ -1,0 +1,8 @@
+<view class="detail-page"><view wx:if="{{error}}" class="card error">{{error}}</view><block wx:else>
+  <view class="hero"><view class="title">{{title}}</view><view class="number">{{days}}<text> 天</text></view><view>{{status === '今天' ? '就是今天' : status === '还有' ? '距离目标还有' : '已经过去'}}</view><view class="date">{{date}} · {{weekday}}</view><view wx:if="{{progress}}" class="track"><view class="fill" style="width: {{progress.percent}}%"></view></view></view>
+  <view wx:if="{{progress}}" class="card"><view class="card-title">周期进度 {{progress.percent}}%</view><view class="muted">已过 {{progress.elapsed}} 天 · 剩余 {{progress.remaining}} 天 · 共 {{progress.total}} 天</view><view class="muted">{{progress.start}} 至 {{progress.end}}</view></view>
+  <view class="card"><view class="card-title">事件信息</view><view class="line"><text>原始日期</text><text>{{originalDate}}</text></view><view class="line"><text>分类</text><text>{{category}}</text></view><view class="line"><text>重复</text><text>{{repeat}}</text></view><view class="line"><text>来源</text><text>{{source}}</text></view><view wx:if="{{publicSource}}" class="line"><text>日期依据</text><text>{{publicSource}}</text></view><view wx:if="{{note}}" class="line"><text>备注</text><text>{{note}}</text></view></view>
+  <view class="actions" wx:if="{{!publicId}}"><button bindtap="onEdit">编辑</button><button wx:if="{{!isPinned}}" bindtap="onPin">置顶</button><button bindtap="onCopy">复制</button><button open-type="share">分享入口</button><button bindtap="onDelete" class="danger">删除</button></view>
+  <view class="actions" wx:else><button class="primary" bindtap="onAddPublic">添加到我的日子</button><button open-type="share">分享倒计时</button></view>
+  <view class="muted privacy">私人事件只在主动复制后由你决定发送内容；普通分享不含私人日期。</view>
+</block></view>

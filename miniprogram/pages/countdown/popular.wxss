@@ -1,0 +1,2 @@
+@import "./manage.wxss";
+.hint{font-size:23rpx;color:#78847D;margin:0 0 24rpx}

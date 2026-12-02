@@ -1,8 +1,14 @@
 # 技术架构
 
-原生微信小程序，`project.config.json` 指向 `miniprogram/` 并开启 TypeScript 编译插件。`app.json` 声明三个计算页、旧分享中转页、历史和说明页。无服务端、云数据库或运行时 NPM 依赖。
+## V1.2 信息架构
 
-`app.json` 开启页面与组件按需注入。广告是唯一自定义组件，仅在三个计算页声明；其页面配置使用内置 `view` 作为占位组件，且无可用广告配置时计算页不渲染它。核心计算仍随首页加载，保持打开即可计算。
+`pages/countdown/home` 是普通入口及一级 Tab；`pages/interval/index` 是日期计算一级 Tab，`offset` 与 `workday` 保持原有独立计算路由。倒数日编辑、个人详情、管理与公共列表为二级页面，公共详情单独使用可公开路由。`sitemap.json` 排除私人首页、编辑、管理、详情及历史。
+
+`core/countdown.ts` 负责年度重复、事件状态、排序及进度；`services/countdown-storage.ts` 使用独立 `datecount.countdown`、schemaVersion 1，写入失败不修改旧数据；`services/calculation-event.ts` 将三种计算参数适配为事件草稿。计算草稿通过内存传递给编辑页，不把私人日期写入页面链接。公共事件配置在 `data/public-events.ts`，仅包含确定的公历固定日期。
+
+原生微信小程序，`project.config.json` 指向 `miniprogram/` 并开启 TypeScript 编译插件。`app.json` 声明双一级 Tab、三个计算页、旧分享中转页、倒数日二级页、历史和说明页。无服务端、云数据库或运行时 NPM 依赖。
+
+`app.json` 开启页面与组件按需注入。广告是唯一自定义组件，在三个计算页和倒数日首页声明；无可用广告配置时页面不渲染它。日期计算结果由输入即时更新。
 
 ## 分层
 

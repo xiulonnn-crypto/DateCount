@@ -6,6 +6,9 @@ import { calculateWorkdays, type WorkdayPolicy } from "../../core/workday-engine
 import { trackEvent, type PageId, type ErrorCode, type ButtonId } from "../../services/analytics";
 import { buildResultSharePath, parseResultShare } from "../../services/share";
 import { saveHistory, takeRestore, type CalculationParams, type Mode } from "../../services/storage";
+import { calculationToDraft } from "../../services/calculation-event";
+import { setPendingDraft } from "../../services/event-navigation";
+import { trackBusinessEvent } from "../../services/analytics";
 
 const modeTabs = [
   { key: "interval", label: "相隔天数" },
@@ -77,7 +80,8 @@ export function createCalculatorPage(initialMode: Mode) {
         if (restored.mode !== initialMode) {
           // The history page has already returned. Carry the record in memory across the redirect.
           pendingRestore = restored;
-          wx.redirectTo({ url: route(restored.mode), fail: () => {
+          const navigate = restored.mode === "interval" ? wx.switchTab : wx.redirectTo;
+          navigate({ url: route(restored.mode), fail: () => {
             pendingRestore = undefined;
             wx.showToast({ title: "恢复失败，请重试", icon: "none" });
           } });
@@ -151,6 +155,7 @@ export function createCalculatorPage(initialMode: Mode) {
             ratioWidth: `${r.total ? Math.round(r.workdays / r.total * 100) : 0}%` });
         }
         if (userInitiated && this.lastValidKey !== key) trackEvent("calculate_success", { page_id: id, calc_type: calcType });
+        if (userInitiated && this.lastValidKey !== key) trackBusinessEvent("calculation_valid_complete", { source_page: id, calculator_mode: initialMode });
         this.lastValidKey = key;
         this.lastErrorKey = "";
       } catch (error) {
@@ -169,7 +174,17 @@ export function createCalculatorPage(initialMode: Mode) {
       const mode = event.currentTarget.dataset.mode as Mode;
       if (!modeTabs.some((tab) => tab.key === mode)) return;
       trackEvent("tab_click", { page_id: id, target_page: pageId(mode) });
-      if (mode !== initialMode) wx.redirectTo({ url: route(mode) });
+      if (mode !== initialMode) {
+        if (mode === "interval") wx.switchTab({ url: route(mode) });
+        else wx.redirectTo({ url: route(mode) });
+      }
+    },
+    onBottomTab(event: WechatMiniprogram.TouchEvent) {
+      const target = event.currentTarget.dataset.target;
+      if (target === "countdown" || target === "interval") {
+        trackBusinessEvent("main_tab_click", { source_page: id, target_page: target });
+        wx.switchTab({ url: target === "countdown" ? "/pages/countdown/home" : "/pages/interval/index" });
+      }
     },
     onDateChange(event: WechatMiniprogram.CustomEvent<{ value: string }>) {
       const field = event.currentTarget.dataset.field as "start" | "end" | "base";
@@ -249,6 +264,14 @@ export function createCalculatorPage(initialMode: Mode) {
       this.setData({ amountText: String(amount), unit: "day" });
       this.recalculate(true);
     },
+    onScene(event: WechatMiniprogram.TouchEvent) {
+      const scene = event.currentTarget.dataset.scene as string;
+      if (scene !== "hundred_after" && scene !== "thirty_before") return;
+      trackBusinessEvent("calculator_scene_click", { source_page: id, calculator_mode: initialMode });
+      this.setData({ base: localToday(), direction: scene === "hundred_after" ? "after" : "before",
+        amountText: scene === "hundred_after" ? "100" : "30", unit: "day" });
+      this.recalculate(true);
+    },
     onPolicyChange(event: WechatMiniprogram.PickerChange) {
       click("policy_confirm");
       const policyIndex = Number(event.detail.value);
@@ -270,6 +293,22 @@ export function createCalculatorPage(initialMode: Mode) {
       if (saved) trackEvent("action_success", { page_id: id, action_id: "save" });
       wx.showToast({ title: saved ? "已保存到历史" : "保存失败", icon: "none" });
     },
+    onSaveAsEvent() {
+      if (!this.data.hasResult) return;
+      trackBusinessEvent("calculation_save_countdown_click", { source_page: id, calculator_mode: initialMode });
+      let draft;
+      try { draft = calculationToDraft(this.currentParams()); }
+      catch { wx.showToast({ title: "计算参数无效", icon: "none" }); return; }
+      const p = this.currentParams();
+      if (p.mode === "interval" && p.start !== p.end && p.start !== localToday() && p.end !== localToday()) {
+        wx.showActionSheet({ itemList: [`跟踪开始日期 ${p.start}`, `跟踪结束日期 ${p.end}`], success: (choice) => {
+          const chosen = choice.tapIndex === 0 ? p.start! : p.end!;
+          setPendingDraft({ ...draft, targetDate: chosen, eventType: chosen < localToday() ? "countup" : "countdown",
+            startDate: choice.tapIndex === 1 && p.start! < chosen ? p.start : undefined });
+          wx.navigateTo({ url: "/pages/countdown/edit" });
+        } });
+      } else { setPendingDraft(draft); wx.navigateTo({ url: "/pages/countdown/edit" }); }
+    },
     onCopy() {
       click("copy");
       if (!this.data.hasResult) return;
@@ -284,7 +323,8 @@ export function createCalculatorPage(initialMode: Mode) {
         fail: () => wx.showToast({ title: "复制失败，请重试", icon: "none" }),
       });
     },
-    onShareButtonTap() { click("share"); },
+    onShareButtonTap() { trackBusinessEvent("result_share_click", { source_page: id, calculator_mode: initialMode }); click("share"); },
+    onTabItemTap() { trackBusinessEvent("main_tab_click", { target_page: "interval" }); },
     goHistory() {
       click("history_entry");
       wx.navigateTo({ url: "/pages/history/history" });
@@ -298,7 +338,7 @@ export function createCalculatorPage(initialMode: Mode) {
         const params = this.currentParams();
         saveHistory(params, this.data.summary);
         trackEvent("share_initiated", { page_id: id, share_source: "button" });
-        return { title: `日期有数｜${this.data.summary}`, path: buildResultSharePath(params) };
+        return { title: `日期有数｜${this.data.summary}｜重要的日子，心中有数`, path: buildResultSharePath(params) };
       }
       if (res.from === "menu") trackEvent("share_initiated", { page_id: id, share_source: "menu" });
       return { title: "日期有数｜简单准确的日期计算工具", path: "/pages/interval/index" };

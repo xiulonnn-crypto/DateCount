@@ -1,11 +1,17 @@
 {
   "pages": [
+    "pages/countdown/home",
     "pages/interval/index",
     "pages/offset/index",
     "pages/workday/index",
     "pages/index/index",
     "pages/history/history",
-    "pages/about/about"
+    "pages/about/about",
+    "pages/countdown/edit",
+    "pages/countdown/detail",
+    "pages/countdown/manage",
+    "pages/countdown/popular",
+    "pages/countdown/public-detail"
   ],
   "window": {
     "navigationBarTitleText": "日期有数",
@@ -14,6 +20,13 @@
     "backgroundColor": "#F5F7F5"
   },
   "style": "v2",
+  "tabBar": {
+    "color": "#78847D", "selectedColor": "#315F49", "backgroundColor": "#FFFFFF",
+    "list": [
+      { "pagePath": "pages/countdown/home", "text": "倒数日" },
+      { "pagePath": "pages/interval/index", "text": "日期计算" }
+    ]
+  },
   "lazyCodeLoading": "requiredComponents",
   "sitemapLocation": "sitemap.json"
 }

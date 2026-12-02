@@ -1,4 +1,4 @@
-<view class="page home">
+<view class="page home {{mode !== 'interval' ? 'with-secondary-tabbar' : ''}}">
   <view class="mode-tabs" role="tablist">
     <view wx:for="{{modes}}" wx:key="key" class="mode-tab {{mode === item.key ? 'is-active' : ''}}" data-mode="{{item.key}}" bindtap="onModeTap" role="tab" aria-selected="{{mode === item.key}}">{{item.label}}</view>
   </view>
@@ -50,6 +50,7 @@
     <view class="quick-title">基准日期快捷选择</view>
     <scroll-view scroll-x="{{true}}" class="quick-scroll" enable-flex="{{true}}"><view class="quick-list"><view wx:for="{{dateOptions}}" wx:key="key" class="quick-chip" data-kind="{{item.key}}" bindtap="onQuickDate">{{item.label}}</view></view></scroll-view>
   </view>
+  <view wx:if="{{mode === 'shift'}}" class="quick-section"><view class="quick-title">常用场景</view><view class="quick-list"><view class="quick-chip" data-scene="hundred_after" bindtap="onScene">100天后是哪天</view><view class="quick-chip" data-scene="thirty_before" bindtap="onScene">30天前是哪天</view></view></view>
 
   <view wx:if="{{error}}" class="card error-card"><view class="error">{{error}}</view><button wx:if="{{mode === 'workday' && policy === 'official'}}" class="button-secondary fallback-button" bindtap="useWeekdayPolicy">切换为普通周一至周五</button></view>
 
@@ -74,7 +75,9 @@
   </view>
 
   <view wx:if="{{hasResult}}" class="action-section"><button class="button-primary action-button" bindtap="onCopy">复制结果</button><button class="button-secondary action-button" open-type="share" data-intent="result" bindtap="onShareButtonTap">分享结果</button><button class="button-secondary action-button" bindtap="onSave">保存记录</button></view>
+  <view wx:if="{{hasResult}}" class="card conversion-card"><view class="section-title">持续跟踪这个日期</view><view class="method-note">保存为个人事件后，按自然日差值持续更新；计算口径会保留在来源信息中。</view><button class="button-primary" bindtap="onSaveAsEvent">保存为重要日子</button></view>
   <ad-slot wx:if="{{showResultAd}}" />
   <view class="footer-links"><view bindtap="goHistory">历史记录</view><view bindtap="goAbout">说明与数据来源</view></view>
   <view class="method-note">{{mode === 'shift' ? '基准日不计为第 1 天。' : '默认排除较早日期、计入较晚日期；首尾均计入时两端都算。'}}<text wx:if="{{mode === 'workday'}}">法定口径仅支持已核实的 2025—2027 年安排。</text></view>
 </view>
+<view wx:if="{{mode !== 'interval'}}" class="secondary-tabbar"><view data-target="countdown" bindtap="onBottomTab">倒数日</view><view class="active" data-target="interval" bindtap="onBottomTab">日期计算</view></view>

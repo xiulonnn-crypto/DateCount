@@ -57,3 +57,4 @@
 .action-button { flex: 1; min-width: 180rpx; font-size: 25rpx; margin: 0; padding: 4rpx 12rpx; }
 .footer-links { display: flex; justify-content: space-between; color: var(--color-primary); font-size: 25rpx; padding: 22rpx 4rpx; }
 .method-note { color: var(--color-muted); font-size: 21rpx; line-height: 1.7; padding: 0 4rpx; }
+.home.with-secondary-tabbar{padding-bottom:calc(120rpx + env(safe-area-inset-bottom))}.secondary-tabbar{position:fixed;left:0;right:0;bottom:0;height:calc(100rpx + env(safe-area-inset-bottom));background:#fff;border-top:1rpx solid #EDF0ED;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}.secondary-tabbar view{flex:1;text-align:center;padding-top:26rpx;color:#78847D;font-size:22rpx}.secondary-tabbar .active{color:#315F49}

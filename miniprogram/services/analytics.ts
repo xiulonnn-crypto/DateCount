@@ -66,3 +66,41 @@ export function trackEvent<K extends EventId>(event: K, data: Payload<K>, report
     return false;
   }
 }
+
+export const businessEvents = ["countdown_home_view", "countdown_empty_view", "main_tab_click", "calculation_valid_complete",
+  "calculation_save_countdown_click", "countdown_create_view", "countdown_create_success", "calculation_to_countdown",
+  "countdown_edit_success", "countdown_delete_success", "countdown_detail_view", "countdown_pin_success",
+  "countdown_category_click", "countdown_template_click", "countdown_hot_click", "countdown_hot_save",
+  "calculator_scene_click", "result_share_click", "countdown_revisit"] as const;
+type BusinessEvent = typeof businessEvents[number];
+const businessDimensions = {
+  source_page: ["countdown", "interval", "offset", "workday", "popular", "detail", "manage"],
+  target_page: ["countdown", "interval", "offset", "workday", "detail", "edit"],
+  calculator_mode: ["interval", "shift", "workday"],
+  event_source: ["manual", "template", "public", "calculation"],
+  event_type: ["countdown", "countup"],
+  event_category: ["anniversary", "exam", "birthday", "travel", "work", "life", "other"],
+  repeat_rule: ["none", "yearly"],
+  action: ["create", "edit", "delete", "pin", "share", "view"],
+} as const;
+type BusinessDimension = keyof typeof businessDimensions;
+type BusinessPayload = Partial<{ [K in BusinessDimension]: typeof businessDimensions[K][number] }>;
+export function trackBusinessEvent(event: BusinessEvent, data: BusinessPayload = {}, reporter?: Reporter): boolean {
+  if (!(businessEvents as readonly string[]).includes(event)) return false;
+  const clean: Record<string, string> = {};
+  for (const key of Object.keys(data) as BusinessDimension[]) {
+    const value = data[key];
+    if (!value || !(businessDimensions[key] as readonly string[]).includes(value)) return false;
+    clean[key] = value;
+  }
+  try {
+    const platform = typeof wx === "undefined" ? undefined : wx;
+    const env = platform?.getAccountInfoSync?.().miniProgram.envVersion;
+    clean.environment = env === "release" || env === "trial" || env === "develop" ? env : "unknown";
+    if (env === "develop") console.info("[DateCount]", event, clean);
+    const send = reporter ?? platform?.reportEvent?.bind(platform);
+    if (!send) return false;
+    send(event, clean);
+    return true;
+  } catch { return false; }
+}

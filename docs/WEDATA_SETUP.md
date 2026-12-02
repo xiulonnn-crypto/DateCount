@@ -1,5 +1,11 @@
 # 微信 We 分析配置与验收
 
+## V1.2 新增业务事件（尚未在后台配置）
+
+保留以下 V1.1 事件和属性，不改变原统计口径。新增代码事件：`countdown_home_view`、`countdown_empty_view`、`main_tab_click`、`calculation_valid_complete`、`calculation_save_countdown_click`、`countdown_create_view`、`countdown_create_success`、`calculation_to_countdown`、`countdown_edit_success`、`countdown_delete_success`、`countdown_detail_view`、`countdown_pin_success`、`countdown_category_click`、`countdown_template_click`、`countdown_hot_click`、`countdown_hot_save`、`calculator_scene_click`、`result_share_click`、`countdown_revisit`。新增属性按事件实际发出：`source_page`、`target_page`、`calculator_mode`、`event_source`、`event_type`、`event_category`、`repeat_rule`、`environment`。均为有限枚举；不得上传事件名称、日期、备注或完整对象。`countdown_revisit` 为本地记录的上次有事件访问日早于今天时的首次展示，不等于微信后台的用户留存指标。分享点击仅代表主动点击，不代表分享完成。
+
+后台先核对账号对自定义事件及属性的配额和可用报表能力，再按代码 ID 创建事件和字符串属性。建议看板：自然搜索来源、三计算页访问、有效计算→点击保存→创建成功→后续回访、公共事件访问及保存、分享点击、流量主官方曝光和收益。计算完成率、结果保存率等 UV 指标需在相同时间范围和去重口径计算；7 日内回访率分母应仅含已满 7 日观察窗的创建用户。若 WeData 无法做跨日用户分群，不能把本地 `countdown_revisit` 事件直接宣称为 7 日留存，应使用后台可支持的替代口径并记录限制。代码上报成功、后台配置和实际入库为三个不同状态，目前只验证了代码与本地测试。
+
 ## 接入准备
 
 1. 由具备数据管理权限的成员登录对应 AppID 的微信公众平台，从小程序数据分析进入 We 分析（微信数据助手）。核对应用名称、AppID 及测试设备所属环境。

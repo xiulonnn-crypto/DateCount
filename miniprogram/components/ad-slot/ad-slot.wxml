@@ -1,1 +1,1 @@
-<view wx:if="{{visible}}" class="ad-wrap"><ad unit-id="{{unitId}}" binderror="onError" /></view>
+<view wx:if="{{visible}}" class="ad-wrap"><ad unit-id="{{slotId}}" binderror="onError" /></view>

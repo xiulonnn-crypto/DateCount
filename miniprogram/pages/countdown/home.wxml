@@ -1,0 +1,20 @@
+<view class="countdown-page">
+  <view class="top"><view class="brand">日期有数</view><view>{{today}} · {{weekday}}</view></view>
+  <view wx:if="{{error}}" class="panel error">{{error}}<button bindtap="refresh">重试读取</button></view>
+  <block wx:elif="{{empty}}"><view class="panel empty"><view class="empty-icon">▢</view><view class="empty-title">还没有重要的日子</view><view class="muted">添加一个倒数日，记录值得期待的时刻</view><button class="primary" bindtap="onAdd">＋ 添加重要日子</button></view>
+    <view class="section-title">快捷添加</view><view class="templates"><view data-type="love" bindtap="onTemplate">恋爱</view><view data-type="exam" bindtap="onTemplate">考试</view><view data-type="birthday" bindtap="onTemplate">生日</view><view data-type="travel" bindtap="onTemplate">旅行</view></view>
+  </block>
+  <block wx:else>
+    <view class="hero" data-id="{{hero.id}}" bindtap="onDetail"><view class="hero-top">{{hero.isPinned ? '置顶 · ' : ''}}{{hero.title}}</view><view class="hero-number">{{hero.daysText}}<text> 天</text></view><view>{{hero.status === '今天' ? '就是今天' : hero.status === '还有' ? '还有 ' + hero.daysText + ' 天' : '已过 ' + hero.daysText + ' 天'}}</view><view class="hero-date">{{hero.occurrence}} · {{hero.occurrenceWeekday}}</view><view wx:if="{{hero.progress}}" class="progress-track"><view class="progress-fill" style="width: {{hero.progress.percent}}%"></view></view></view>
+    <scroll-view scroll-x class="category-scroll"><view class="categories"><view wx:for="{{categories}}" wx:key="id" class="chip {{selectedCategory === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="onCategory">{{item.label}}</view></view></scroll-view>
+    <view class="section-head"><text>我的重要日子</text><text bindtap="onManage">管理 ›</text></view>
+    <view wx:if="{{!rows.length}}" class="panel muted">此分类暂无事件</view>
+    <view wx:for="{{rows}}" wx:key="id" class="event-row" data-id="{{item.id}}" bindtap="onDetail"><view class="row-icon {{item.categoryId}}"></view><view class="row-info"><view class="row-title">{{item.title}}</view><view class="muted">{{item.targetDate}} · {{item.categoryLabel}}</view></view><view class="row-count"><text>{{item.daysText}}</text><small>{{item.status === '今天' ? '今天' : item.status === '还有' ? '天后' : '天前'}}</small></view><view class="muted">›</view></view>
+    <view class="add-link" bindtap="onAdd">＋ 添加重要日子</view>
+  </block>
+  <view class="section-head"><text>热门倒计时</text><text bindtap="onPopular">查看全部 ›</text></view>
+  <view wx:for="{{hot}}" wx:key="id" class="event-row" data-id="{{item.id}}" bindtap="onPublic"><view class="row-info"><view class="row-title">{{item.title}}</view><view class="muted">{{item.date}}</view></view><view class="row-count"><text>{{item.days}}</text><small>{{item.days === 0 ? '今天' : '天后'}}</small></view><view class="muted">›</view></view>
+  <view class="panel year"><view>{{year}} 年已走过</view><view class="year-number">{{yearPercent}}%</view><view class="progress-track"><view class="progress-fill" style="width: {{yearPercent}}%"></view></view><view class="muted">按已经完整经过的自然日计算</view></view>
+  <ad-slot wx:if="{{showCountdownAd}}" slot-id="{{countdownAdUnitId}}" />
+  <view class="privacy-note">记录仅保存在当前设备；清理小程序数据或更换设备可能丢失。</view>
+</view>

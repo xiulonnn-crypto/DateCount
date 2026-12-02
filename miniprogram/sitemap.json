@@ -2,6 +2,10 @@
   "rules": [
     { "action": "disallow", "page": "pages/history/history" },
     { "action": "disallow", "page": "pages/index/index" },
+    { "action": "disallow", "page": "pages/countdown/home" },
+    { "action": "disallow", "page": "pages/countdown/edit" },
+    { "action": "disallow", "page": "pages/countdown/detail" },
+    { "action": "disallow", "page": "pages/countdown/manage" },
     { "action": "allow", "page": "*" }
   ]
 }
