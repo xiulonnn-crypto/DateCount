@@ -1,0 +1,1 @@
+<view class="event-icon {{size}}" style="background-color:{{backgroundColor}};color:{{accentColor}}"><view class="category-glyph {{categoryId}}"><view class="glyph-part part-a"></view><view class="glyph-part part-b"></view><view class="glyph-part part-c"></view></view></view>

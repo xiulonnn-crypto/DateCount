@@ -8,7 +8,7 @@ import { buildResultSharePath, parseResultShare } from "../../services/share";
 import { saveHistory, takeRestore, type CalculationParams, type Mode } from "../../services/storage";
 import { calculationToDraft } from "../../services/calculation-event";
 import { setPendingDraft } from "../../services/event-navigation";
-import { trackBusinessEvent } from "../../services/analytics";
+import { toBusinessCalculatorMode, trackBusinessEvent } from "../../services/analytics";
 
 const modeTabs = [
   { key: "interval", label: "相隔天数" },
@@ -73,6 +73,7 @@ export function createCalculatorPage(initialMode: Mode) {
     },
 
     onShow() {
+      if (typeof wx.setNavigationBarTitle === "function") wx.setNavigationBarTitle({ title: "日期有数" });
       if (this.redirecting) return;
       const restored = pendingRestore ?? takeRestore();
       pendingRestore = undefined;
@@ -155,7 +156,7 @@ export function createCalculatorPage(initialMode: Mode) {
             ratioWidth: `${r.total ? Math.round(r.workdays / r.total * 100) : 0}%` });
         }
         if (userInitiated && this.lastValidKey !== key) trackEvent("calculate_success", { page_id: id, calc_type: calcType });
-        if (userInitiated && this.lastValidKey !== key) trackBusinessEvent("calculation_valid_complete", { source_page: id, calculator_mode: initialMode });
+        if (userInitiated && this.lastValidKey !== key) trackBusinessEvent("calculation_valid_complete", { source_page: id, calculator_mode: toBusinessCalculatorMode(initialMode, this.data.policy) });
         this.lastValidKey = key;
         this.lastErrorKey = "";
       } catch (error) {
@@ -182,7 +183,7 @@ export function createCalculatorPage(initialMode: Mode) {
     onBottomTab(event: WechatMiniprogram.TouchEvent) {
       const target = event.currentTarget.dataset.target;
       if (target === "countdown" || target === "interval") {
-        trackBusinessEvent("main_tab_click", { source_page: id, target_page: target });
+        trackBusinessEvent("main_tab_click", { source_page: id, target_page: target === "countdown" ? "countdown_home" : "date_calculator" });
         wx.switchTab({ url: target === "countdown" ? "/pages/countdown/home" : "/pages/interval/index" });
       }
     },
@@ -267,7 +268,7 @@ export function createCalculatorPage(initialMode: Mode) {
     onScene(event: WechatMiniprogram.TouchEvent) {
       const scene = event.currentTarget.dataset.scene as string;
       if (scene !== "hundred_after" && scene !== "thirty_before") return;
-      trackBusinessEvent("calculator_scene_click", { source_page: id, calculator_mode: initialMode });
+      trackBusinessEvent("calculator_scene_click", { source_page: id, calculator_mode: toBusinessCalculatorMode(initialMode, this.data.policy) });
       this.setData({ base: localToday(), direction: scene === "hundred_after" ? "after" : "before",
         amountText: scene === "hundred_after" ? "100" : "30", unit: "day" });
       this.recalculate(true);
@@ -295,7 +296,7 @@ export function createCalculatorPage(initialMode: Mode) {
     },
     onSaveAsEvent() {
       if (!this.data.hasResult) return;
-      trackBusinessEvent("calculation_save_countdown_click", { source_page: id, calculator_mode: initialMode });
+      trackBusinessEvent("calculation_save_countdown_click", { source_page: id, calculator_mode: toBusinessCalculatorMode(initialMode, this.data.policy) });
       let draft;
       try { draft = calculationToDraft(this.currentParams()); }
       catch { wx.showToast({ title: "计算参数无效", icon: "none" }); return; }
@@ -323,8 +324,12 @@ export function createCalculatorPage(initialMode: Mode) {
         fail: () => wx.showToast({ title: "复制失败，请重试", icon: "none" }),
       });
     },
-    onShareButtonTap() { trackBusinessEvent("result_share_click", { source_page: id, calculator_mode: initialMode }); click("share"); },
-    onTabItemTap() { trackBusinessEvent("main_tab_click", { target_page: "interval" }); },
+    onShareButtonTap() {
+      if (!this.data.hasResult) return;
+      trackBusinessEvent("result_share_click", { source_page: id, calculator_mode: toBusinessCalculatorMode(initialMode, this.data.policy) });
+      click("share");
+    },
+    onTabItemTap() { trackBusinessEvent("main_tab_click", { source_page: id, target_page: "date_calculator" }); },
     goHistory() {
       click("history_entry");
       wx.navigateTo({ url: "/pages/history/history" });

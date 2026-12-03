@@ -1,1 +1,1 @@
-{ "navigationBarTitleText": "热门倒计时详情" }
+{ "navigationBarTitleText": "热门倒计时详情", "usingComponents": { "countdown-event-card": "/components/countdown-event-card/index" } }

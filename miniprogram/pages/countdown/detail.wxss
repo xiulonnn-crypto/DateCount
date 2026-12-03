@@ -1,1 +1,37 @@
-.detail-page{background:#F3F6F3;min-height:100vh;padding:32rpx;padding-bottom:calc(40rpx + env(safe-area-inset-bottom));box-sizing:border-box;color:#202923}.hero{background:#315F49;color:white;border-radius:36rpx;padding:42rpx;margin-bottom:24rpx}.title{font-size:30rpx}.number{font-size:116rpx;font-weight:700}.number text{font-size:30rpx}.date{margin-top:24rpx;opacity:.8}.track{height:12rpx;background:#71917d;border-radius:10rpx;margin-top:28rpx}.fill{height:100%;background:#D0E4C5;border-radius:10rpx}.card{background:white;border-radius:24rpx;padding:30rpx;margin-bottom:18rpx}.card-title{font-weight:600;margin-bottom:16rpx}.line{display:flex;justify-content:space-between;padding:18rpx 0;border-bottom:1rpx solid #EDF0ED;gap:20rpx}.line text:last-child{color:#78847D;text-align:right}.muted{color:#78847D;font-size:24rpx;line-height:1.7}.actions{display:flex;flex-wrap:wrap;gap:12rpx}.actions button{font-size:25rpx;margin:0;flex:1;min-width:130rpx}.actions .primary{background:#315F49;color:#fff}.actions .danger{color:#C75B5B}.privacy{margin-top:24rpx}.error{color:#C75B5B}
+.detail-page{min-height:100vh;box-sizing:border-box;background:#F3F6F3;padding:30rpx 32rpx calc(44rpx + env(safe-area-inset-bottom));color:#29362F}
+.card{background:#fff;border-radius:24rpx;padding:26rpx 28rpx;margin-bottom:16rpx}
+.card-heading,.anniversary-heading{display:flex;justify-content:space-between;align-items:center;font-size:26rpx;font-weight:650}
+.progress-percent,.anniversary-heading text+text{font-size:28rpx;font-weight:700}
+.track{width:100%;height:10rpx;border-radius:8rpx;overflow:hidden;margin:18rpx 0 12rpx}
+.fill{height:100%;border-radius:8rpx}
+.progress-caption{display:flex;justify-content:space-between;color:#78877F;font-size:21rpx}
+.anniversary-date{margin-top:7rpx;color:#78877F;font-size:22rpx}
+.anniversary-card .muted{font-size:21rpx;color:#87938C}
+.info-card{padding:8rpx 28rpx}
+.line{display:flex;justify-content:space-between;align-items:flex-start;gap:20rpx;padding:20rpx 0;border-bottom:1rpx solid #EDF0ED;font-size:24rpx;line-height:1.4}
+.line:last-child{border-bottom:0}
+.line text:first-child{color:#78877F;flex:none}
+.line text:last-child{color:#29362F;text-align:right;min-width:0;overflow-wrap:anywhere}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12rpx;margin-top:10rpx}
+.actions button{width:100%;max-width:100%;height:82rpx;min-width:0;box-sizing:border-box;padding:0 4rpx;margin:0;display:flex;align-items:center;justify-content:center;gap:6rpx;border-radius:18rpx;background:#E5EDE6;color:#426B5A;font-size:24rpx;white-space:nowrap;overflow:hidden}
+.actions .primary{background:#426B5A;color:#fff}
+.action-icon{font-size:30rpx;line-height:1}
+.actions .pin-action{background:#E5EDE6}
+.actions .pin-action.selected{background:#DDE9DF;color:#426B5A}
+.pin-shape{height:42rpx;width:30rpx;display:flex;flex-direction:column;align-items:center;color:inherit;flex:none}
+.pin-head{position:relative;width:20rpx;height:20rpx;border:3rpx solid currentColor;background:transparent;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-sizing:border-box}
+.pin-head:after{content:"";position:absolute;left:6rpx;top:6rpx;width:6rpx;height:6rpx;border-radius:50%;background:currentColor}
+.pin-action.selected .pin-head{background:currentColor}
+.pin-stem{width:4rpx;height:20rpx;background:currentColor;position:relative;transform:rotate(35deg);margin-top:-2rpx}
+.pin-stem:after{content:"";position:absolute;left:-3rpx;bottom:0;width:10rpx;height:7rpx;border-left:3rpx solid currentColor;border-bottom:3rpx solid currentColor;transform:skewY(-35deg)}
+.public-actions{grid-template-columns:2fr 1fr}
+.error{color:#C54D4D}
+.share-mask{position:fixed;inset:0;background:rgba(16,31,23,.42);z-index:10;display:flex;align-items:flex-end}
+.share-panel{width:100%;box-sizing:border-box;background:#F3F6F3;border-radius:28rpx 28rpx 0 0;padding:32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom))}
+.share-title{font-size:34rpx;font-weight:700;margin-bottom:18rpx}
+.share-content{background:#fff;border-radius:16rpx;padding:22rpx;font-size:28rpx;line-height:1.6}
+.share-privacy{font-size:23rpx;color:#78877F;line-height:1.6;margin:18rpx 2rpx}
+.share-panel button{width:100%;box-sizing:border-box;border-radius:16rpx;font-size:28rpx;margin:12rpx 0 0}
+.share-copy{background:#E5EDE6;color:#426B5A}
+.share-send{background:#426B5A;color:#fff}
+.share-cancel{background:#fff;color:#78877F}

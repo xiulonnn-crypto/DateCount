@@ -1,0 +1,22 @@
+<view wx:if="{{variant === 'hero'}}" class="hero {{size === 'detail' ? 'hero-detail' : ''}}" style="{{event.heroStyle}}" bindtap="onTap">
+  <view class="pin-indicator" wx:if="{{event.isPinned}}" aria-label="首页主卡片">
+    <view class="pin-head"></view><view class="pin-stem"></view>
+  </view>
+  <category-icon wx:if="{{event.theme && event.categoryId}}" category-id="{{event.categoryId}}" background-color="{{event.theme.iconBackground}}" accent-color="{{event.theme.accentColor}}" size="small" />
+  <view class="hero-title">{{event.title}}</view>
+  <view class="hero-label" style="color:{{event.theme.mutedColor}}">{{event.statusLabel}}</view>
+  <view class="hero-count"><text class="hero-number">{{event.daysText}}</text><text class="hero-unit">天</text></view>
+  <view class="hero-date" style="color:{{event.theme.mutedColor}}">{{event.dateLabel}}</view>
+  <view wx:if="{{event.anniversary && size !== 'detail'}}" class="anniversary-mini" style="border-color:{{event.theme.progressTrackColor}}">
+    <view class="anniversary-left"><text>{{event.anniversary.title}}还有</text><text class="anniversary-date">{{event.anniversary.dateLabel}}</text></view>
+    <text class="anniversary-right">{{event.anniversary.isAnniversary ? '今天' : event.anniversary.days + '天'}}</text>
+  </view>
+  <view wx:if="{{event.progress}}" class="hero-progress" style="{{event.progressTrackStyle}}"><view class="hero-progress-fill" style="{{event.progressFillStyle}}"></view></view>
+</view>
+
+<view wx:else class="event-row" style="{{event.rowStyle}}" bindtap="onTap">
+  <category-icon wx:if="{{event.theme && event.categoryId}}" category-id="{{event.categoryId}}" background-color="{{event.theme.iconBackground}}" accent-color="{{event.theme.accentColor}}" />
+  <view class="row-info"><view class="row-title">{{event.title}}</view><view class="row-subtitle" style="color:{{event.theme.mutedColor}}">{{event.anniversary ? event.anniversary.summary : event.dateLabel}}</view></view>
+  <view class="row-count" style="color:{{event.theme.accentColor}}"><text class="row-count-number">{{event.daysText}}</text><small class="row-count-unit">{{event.daysUnit}}</small></view>
+  <view class="row-chevron" style="color:{{event.theme.mutedColor}}">›</view>
+</view>

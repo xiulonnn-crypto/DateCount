@@ -1,0 +1,36 @@
+{
+  "width": 390,
+  "colors": {
+    "bg": "#F3F6F3",
+    "ink": "#29362F",
+    "muted": "#78877F",
+    "green": "#426B5A",
+    "dark": "#315F49",
+    "white": "#FFFFFF",
+    "line": "#E7ECE7",
+    "soft": "#E8EEE8",
+    "pink": "#F2E3E6",
+    "pinkInk": "#A45E70",
+    "blue": "#E3EAF4",
+    "blueInk": "#526F9D",
+    "amber": "#F3E8D8",
+    "amberInk": "#A47C42",
+    "travel": "#E0ECE4",
+    "travelInk": "#4B7C66",
+    "red": "#B95659"
+  },
+  "fontFamily": "PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif",
+  "spacing": {
+    "page": 16,
+    "card": 16,
+    "listGap": 8,
+    "sectionGap": 20
+  },
+  "radius": {
+    "hero": 18,
+    "card": 16,
+    "button": 12
+  },
+  "tabBarHeight": 66,
+  "sampleDate": "2026-12-03"
+}

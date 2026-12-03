@@ -23,8 +23,8 @@
   "tabBar": {
     "color": "#78847D", "selectedColor": "#315F49", "backgroundColor": "#FFFFFF",
     "list": [
-      { "pagePath": "pages/countdown/home", "text": "倒数日" },
-      { "pagePath": "pages/interval/index", "text": "日期计算" }
+      { "pagePath": "pages/countdown/home", "text": "倒数日", "iconPath": "assets/tab-countdown.png", "selectedIconPath": "assets/tab-countdown-active.png" },
+      { "pagePath": "pages/interval/index", "text": "日期计算", "iconPath": "assets/tab-calculator.png", "selectedIconPath": "assets/tab-calculator-active.png" }
     ]
   },
   "lazyCodeLoading": "requiredComponents",

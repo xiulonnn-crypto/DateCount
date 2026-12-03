@@ -10,7 +10,7 @@ function validEvent(value: unknown): value is CountdownEvent {
   return typeof e.id === "string" && !!e.id && typeof e.title === "string" && !!e.title.trim() &&
     isBusinessDate(e.targetDate) && (e.eventType === "countdown" || e.eventType === "countup") &&
     (e.repeatRule === "none" || e.repeatRule === "yearly") && (categories as readonly string[]).includes(e.categoryId) &&
-    typeof e.isPinned === "boolean" && ["manual", "template", "public", "calculation"].includes(e.source) &&
+    (e.showAnniversary === undefined || typeof e.showAnniversary === "boolean") && typeof e.isPinned === "boolean" && ["manual", "template", "public", "calculation"].includes(e.source) &&
     Number.isFinite(e.createdAt) && Number.isFinite(e.updatedAt) && (!e.startDate || isBusinessDate(e.startDate));
 }
 export function readCountdown(storage: StorageAdapter = wxStorage): CountdownEnvelope {
@@ -39,7 +39,10 @@ export function deleteCountdown(id: string, storage: StorageAdapter = wxStorage)
   storage.set(KEY, { schemaVersion: 1, events: current.filter((e) => e.id !== id) });
 }
 export function pinCountdown(id: string, storage: StorageAdapter = wxStorage): void {
+  setCountdownPinned(id, true, storage);
+}
+export function setCountdownPinned(id: string, pinned: boolean, storage: StorageAdapter = wxStorage): void {
   const current = readCountdown(storage).events;
   if (!current.some((e) => e.id === id)) throw new Error("事件不存在");
-  storage.set(KEY, { schemaVersion: 1, events: current.map((e) => ({ ...e, isPinned: e.id === id })) });
+  storage.set(KEY, { schemaVersion: 1, events: current.map((e) => ({ ...e, isPinned: pinned && e.id === id })) });
 }

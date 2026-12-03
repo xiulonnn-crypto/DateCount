@@ -14,11 +14,25 @@ export interface CalculationContext {
 export interface CountdownEvent {
   id: string; title: string; eventType: EventType; targetDate: string;
   startDate?: string; categoryId: CategoryId; repeatRule: RepeatRule;
-  isPinned: boolean; note?: string; source: EventSource;
+  isPinned: boolean; showAnniversary?: boolean; note?: string; source: EventSource;
   publicEventId?: string; calculationContext?: CalculationContext;
   createdAt: number; updatedAt: number;
 }
 export type EventDraft = Omit<CountdownEvent, "id" | "createdAt" | "updatedAt">;
+
+function anniversaryEnabled(event: Pick<EventDraft, "eventType" | "categoryId" | "showAnniversary">): boolean {
+  return event.eventType === "countup" && (event.showAnniversary ?? (event.categoryId === "anniversary" || event.categoryId === "birthday"));
+}
+
+export function hasEventDraftChanges(original: CountdownEvent, draft: EventDraft): boolean {
+  return original.title !== draft.title.trim() || original.eventType !== draft.eventType ||
+    original.targetDate !== draft.targetDate || original.startDate !== draft.startDate ||
+    original.categoryId !== draft.categoryId || original.repeatRule !== draft.repeatRule ||
+    original.isPinned !== draft.isPinned || anniversaryEnabled(original) !== anniversaryEnabled(draft) ||
+    (original.note ?? "") !== (draft.note ?? "") || original.source !== draft.source ||
+    original.publicEventId !== draft.publicEventId ||
+    JSON.stringify(original.calculationContext ?? null) !== JSON.stringify(draft.calculationContext ?? null);
+}
 
 export function isLeapYear(year: number): boolean { return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0); }
 export function yearlyOccurrence(original: string, year: number): string {
@@ -32,6 +46,23 @@ export function nextOccurrence(original: string, today: string): string {
   const { year } = parseDate(today);
   const current = yearlyOccurrence(original, year);
   return current >= today ? current : yearlyOccurrence(original, year + 1);
+}
+export function anniversaryView(original: string, today: string) {
+  parseDate(original); parseDate(today);
+  const oy = Number(original.slice(0, 4));
+  const ty = Number(today.slice(0, 4));
+  let years = Math.max(1, ty - oy);
+  let occurrence = yearlyOccurrence(original, oy + years);
+  if (occurrence < today) { years += 1; occurrence = yearlyOccurrence(original, oy + years); }
+  const currentStart = yearlyOccurrence(original, oy + years - 1);
+  const total = toDayNumber(occurrence) - toDayNumber(currentStart);
+  const elapsed = Math.max(0, toDayNumber(today) - toDayNumber(currentStart));
+  return { years, occurrence, days: toDayNumber(occurrence) - toDayNumber(today), start: currentStart,
+    total, elapsed, percent: total > 0 ? Math.round(elapsed / total * 1000) / 10 : 0,
+    isAnniversary: occurrence === today };
+}
+export function anniversarySummary(view: ReturnType<typeof anniversaryView>): string {
+  return view.isAnniversary ? `今天是第${view.years}周年` : `距离第${view.years}周年还有${view.days}天`;
 }
 export function validateDraft(draft: EventDraft, today?: string): EventDraft {
   const title = draft.title.trim();

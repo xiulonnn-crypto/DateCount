@@ -1,1 +1,1 @@
-{ "navigationBarTitleText": "我的重要日子" }
+{ "navigationBarTitleText": "我的重要日子", "usingComponents": { "countdown-event-card": "/components/countdown-event-card/index" } }

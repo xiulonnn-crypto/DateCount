@@ -1,4 +1,4 @@
-# V1.1.0 数据分析
+# V1.1.0 / V1.2 数据分析
 
 ## 页面访问
 
@@ -59,3 +59,44 @@ pages/index/index 保留为旧链接中转页。分享接收端先校验 V1 参�
 | miniprogram/components/ad-slot | ad-slot.ts、ad-slot.wxml | 清除旧的空统计回调 |
 | tests | analytics.test.ts | 埋点隐私、计算去重、快捷入口、跨页恢复与失败隔离测试 |
 | docs | ANALYTICS.md、WEDATA_SETUP.md、ARCHITECTURE.md、TASKS.md、CHANGELOG.md、RELEASE_CHECKLIST.md、ROADMAP.md | 数据字典、账号配置、版本和验收记录 |
+
+## V1.2 倒数日业务分析
+
+### 统一服务与兼容
+
+V1.2业务事件统一调用 `services/analytics.ts` 的 `trackBusinessEvent`。服务层只接受 `businessEvents` 中的19个固定事件 ID 和固定属性枚举，自动附加 `environment`（develop/trial/release/unknown），调用微信 `wx.reportEvent`。接口没有后台入库回执；上报异常被捕获，不会中断页面操作。新增 source 和 calculator mode 通过静态映射转换，绝不把用户输入作为属性。
+
+V1.1原事件、属性、枚举及触发逻辑保留。V1.1日期计算三个内部功能 Tab 仍只记 `tab_click`；V1.2底部两项主导航记 `main_tab_click`。V1.1 `target_page` 值不变，V1.2 `main_tab_click` 使用 `countdown_home` 和 `date_calculator`。`separateButtonEvents` 仍为 false，后台不要另建与代码点击事件重复的可视化点击事件。
+
+19个事件 ID、属性表和后台配置状态见 [WEDATA_SETUP.md](WEDATA_SETUP.md)。代码的本地状态与后台状态分开记录：目前V1.2代码已接入；WeData事件配置及实际数据验证仍待有权限人员在对应AppID下完成。
+
+### V1.2页面与事件映射
+
+| 页面/入口 | V1.2事件 | 口径 |
+| --- | --- | --- |
+| 倒数日首页 onShow | countdown_home_view；空事件时另发 countdown_empty_view；符合本地自然日规则时 countdown_revisit | 首页曝光和空状态曝光分别计数；筛选结果空不算全局空状态。午夜刷新不当作重新访问 |
+| 底部主 Tab | main_tab_click | 只统计倒数日主 Tab 与日期计算主 Tab；日期计算页内部切换仍用V1.1 tab_click |
+| 日期计算成功/场景/保存入口/分享入口 | calculation_valid_complete、calculator_scene_click、calculation_save_countdown_click、result_share_click | calculation_valid_complete 与 V1.1 calculate_success 并行，但看板不要将二者相加 |
+| 新建表单 | countdown_create_view | 从首页快捷/手动、计算页面或公共事件详情进入时，来源值只使用固定页 ID 与 event_source |
+| 新建保存 | countdown_create_success | 仅本地保存成功后上报；计算来源还同时发 calculation_to_countdown；公共热门来源还同时发 countdown_hot_save |
+| 编辑/删除 | countdown_edit_success、countdown_delete_success | 编辑需字段实际变化且保存成功；删除须确认且本地删除成功；取消/失败不计成功 |
+| 私人和公共详情 | countdown_detail_view | 页面 onShow 展示时触发；内部 setData/午夜刷新不重复触发 |
+| 置顶 | countdown_pin_success | 仅存储写成功后触发，pin_action 区分 pin/unpin |
+| 首页、管理页分类 | countdown_category_click | 切换到不同筛选才发；“全部”不发送 event_category |
+| 快捷模板、热门列表/首页 | countdown_template_click、countdown_hot_click、countdown_hot_save | 只发送固定分类、来源等枚举；不发标题、公共事件 ID 或用户输入 |
+
+### V1.2业务漏斗和指标
+
+- 计算转化漏斗：`calculation_valid_complete` → `calculation_save_countdown_click` → `countdown_create_view` → `countdown_create_success` → `countdown_revisit`。
+- 保存意向率 = 保存入口点击 UV / 有效计算完成 UV；计算转事件率 = 专项 `calculation_to_countdown` UV / 有效计算完成 UV。分子分母使用相同时间窗与用户去重口径。
+- `calculation_to_countdown` 与 `countdown_create_success` 在一次成功计算转事件时同时触发，分别看专项转化和总创建，不相加。
+- 计算器分享保留 V1.1 `button_click(button_id=share)` 并新增 `result_share_click` 专项事件；分享分析只看专项事件，不相加。禁止另开视觉自动点击事件。
+- 热门保存成功会同时产生通用 `countdown_create_success` 和专项 `countdown_hot_save`；总创建量只看通用事件，热门保存率只看专项事件。
+- 事件管理分析按 countdown_type、event_category、event_source、repeat_rule 和 pin_action 分组；编辑成功仅计实际字段变化。`countdown_type` 是 WeData 属性 ID，对应业务模型的 `eventType`，取值 countdown/countup。
+- 热门保存率 = `countdown_hot_save` UV / `countdown_hot_click` UV。结果分享点击只代表触发入口，不代表已分享或送达。
+- `countdown_revisit` 使用本地日期键，仅在存在个人事件且上次有效访问日期早于今天时发一次；不含用户 ID，也不能作为微信后台 7 日留存。微信若支持用户分群，7日留存需另用后台用户级观察窗定义，排除未满7天观察期的分母。
+- 广告曝光、点击、收益和 eCPM 只从微信流量主后台读取，不由自定义事件推算。
+
+### 数据安全和验收状态
+
+V1.2业务事件不包含事件标题、日期、备注、本地事件 ID、完整事件对象、分享 query 或任意用户文本。后台配置状态、27个事件（含V1.1）的代码/本地/后台验收表、账号配额待核实项及真机验收步骤统一见 [WEDATA_SETUP.md](WEDATA_SETUP.md)。当前实际工程没有连接 WeData 后台的账号会话，不能将 `wx.reportEvent` 调用认定为后台入库。

@@ -1,0 +1,173 @@
+[
+  {
+    "file": "01_home_populated.svg",
+    "title": "日期有数",
+    "width": 390,
+    "height": 882,
+    "id": 1,
+    "scope": "P0",
+    "note": "首页主卡与列表共用分类主题；公共推荐仅名称和日期。"
+  },
+  {
+    "file": "02_home_empty.svg",
+    "title": "日期有数",
+    "width": 390,
+    "height": 844,
+    "id": 2,
+    "scope": "P0",
+    "note": "真实空态、虚线添加入口、分类快捷入口及无天数的公共推荐。"
+  },
+  {
+    "file": "03_event_add.svg",
+    "title": "添加重要日子",
+    "width": 390,
+    "height": 844,
+    "id": 3,
+    "scope": "P0",
+    "note": "新建与编辑复用表单；删除入口仅在编辑态显示。"
+  },
+  {
+    "file": "04_event_from_calc.svg",
+    "title": "添加重要日子",
+    "width": 390,
+    "height": 887,
+    "id": 4,
+    "scope": "P0",
+    "note": "继承日期计算结果及适用的基准日。"
+  },
+  {
+    "file": "05_event_detail_countdown.svg",
+    "title": "事件详情",
+    "width": 390,
+    "height": 844,
+    "id": 5,
+    "scope": "P0",
+    "note": "详情主卡不重复周期文字；三项操作为编辑、置顶、分享。"
+  },
+  {
+    "file": "06_event_detail_countup.svg",
+    "title": "事件详情",
+    "width": 390,
+    "height": 844,
+    "id": 6,
+    "scope": "P0",
+    "note": "累计天数不归零；周年卡独立显示。"
+  },
+  {
+    "file": "07_event_manage.svg",
+    "title": "我的重要日子",
+    "width": 390,
+    "height": 844,
+    "id": 7,
+    "scope": "P0",
+    "note": "分类筛选、统一事件列表及本地存储提示；单条操作在详情和编辑页。"
+  },
+  {
+    "file": "08_category_results.svg",
+    "title": "我的重要日子",
+    "width": 390,
+    "height": 844,
+    "id": 8,
+    "scope": "P0",
+    "note": "分类筛选状态，与管理页共用事件卡。"
+  },
+  {
+    "file": "09_popular_list.svg",
+    "title": "热门倒计时",
+    "width": 390,
+    "height": 844,
+    "id": 9,
+    "scope": "P0",
+    "note": "仅含固定公历日期；不展示未核定的农历节日或考试日期。"
+  },
+  {
+    "file": "10_public_detail.svg",
+    "title": "公共事件详情",
+    "width": 390,
+    "height": 844,
+    "id": 10,
+    "scope": "P0",
+    "note": "公共日期只读；保存为当时日期快照。"
+  },
+  {
+    "file": "11_calc_gap.svg",
+    "title": "日期有数",
+    "width": 390,
+    "height": 960,
+    "id": 11,
+    "scope": "P0",
+    "note": "日期计算三模式保留即时计算、复制、分享和独立保存历史。"
+  },
+  {
+    "file": "12_calc_add.svg",
+    "title": "日期有数",
+    "width": 390,
+    "height": 960,
+    "id": 12,
+    "scope": "P0",
+    "note": "日期计算三模式保留即时计算、复制、分享和独立保存历史。"
+  },
+  {
+    "file": "13_calc_workday.svg",
+    "title": "日期有数",
+    "width": 390,
+    "height": 960,
+    "id": 13,
+    "scope": "P0",
+    "note": "日期计算三模式保留即时计算、复制、分享和独立保存历史。"
+  },
+  {
+    "file": "14_choose_tracking_date.svg",
+    "title": "选择跟踪日期",
+    "width": 390,
+    "height": 844,
+    "id": 14,
+    "scope": "P0",
+    "note": "两端日期均过去或均未来时由用户选择，不自动推断。"
+  },
+  {
+    "file": "15_share_preview.svg",
+    "title": "分享结果",
+    "width": 390,
+    "height": 844,
+    "id": 15,
+    "scope": "P0",
+    "note": "主动分享计算结果示意；接收端校验并重算。"
+  },
+  {
+    "file": "16_category_manage_p1.svg",
+    "title": "分类管理 · 概念稿",
+    "width": 390,
+    "height": 844,
+    "id": 16,
+    "scope": "P1",
+    "note": "仅为后续候选；当前分类由内置配置决定。"
+  },
+  {
+    "file": "17_milestone_p1.svg",
+    "title": "时间里程碑 · 概念稿",
+    "width": 390,
+    "height": 844,
+    "id": 17,
+    "scope": "P1",
+    "note": "现版仅有可选周年节点；其他里程碑未实现。"
+  },
+  {
+    "file": "18_share_posters_p1.svg",
+    "title": "分享海报 · 概念稿",
+    "width": 390,
+    "height": 930,
+    "id": 18,
+    "scope": "P1",
+    "note": "无二维码或可用海报入口；仅作视觉候选。"
+  },
+  {
+    "file": "19_states.svg",
+    "title": "状态与确认",
+    "width": 390,
+    "height": 844,
+    "id": 19,
+    "scope": "P0",
+    "note": "读取失败、分类空态、删除确认及私人分享预览。"
+  }
+]

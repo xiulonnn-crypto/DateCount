@@ -3,11 +3,12 @@
   <view class="field"><view>事件名称</view><input value="{{title}}" maxlength="30" placeholder="输入重要日子的名称" data-field="title" bindinput="onText" /></view>
   <view class="field"><view>跟踪日期</view><picker mode="date" value="{{targetDate}}" start="1900-01-01" end="2099-12-31" data-field="targetDate" bindchange="onDate"><view class="value">{{targetDate}}　›</view></picker></view>
   <view class="field"><view>记录类型</view><view class="choices"><view class="{{eventType === 'countdown' ? 'selected' : ''}}" data-type="countdown" bindtap="onType">倒数日</view><view class="{{eventType === 'countup' ? 'selected' : ''}}" data-type="countup" bindtap="onType">正数日</view></view></view>
-  <view class="field"><view>分类</view><picker range="{{categoryLabels}}" value="{{categoryIndex}}" bindchange="onCategory"><view class="value">{{categoryLabels[categoryIndex]}}　›</view></picker></view>
-  <view class="field switch"><view>每年重复<small>2月29日在非闰年按2月28日计算</small></view><switch checked="{{repeatRule === 'yearly'}}" color="#315F49" bindchange="onRepeat" /></view>
-  <view class="field switch"><view>设置周期起始日期</view><switch checked="{{hasStart}}" color="#315F49" bindchange="onStart" /></view>
+  <view class="field"><view>分类</view><view class="category-options"><view wx:for="{{categoryItems}}" wx:key="id" class="category-option {{categoryId === item.id ? 'selected' : ''}}" style="background-color:{{item.listBackground}};color:{{item.accentColor}};border-color:{{categoryId === item.id ? item.accentColor : 'transparent'}}" data-id="{{item.id}}" bindtap="onSelectCategory"><category-icon category-id="{{item.id}}" background-color="{{item.iconBackground}}" accent-color="{{item.accentColor}}" size="small"/><text>{{item.label}}</text></view></view></view>
+  <view wx:if="{{eventType === 'countdown'}}" class="field switch"><view>每年重复<small>2月29日在非闰年按2月28日计算</small></view><switch checked="{{repeatRule === 'yearly'}}" color="#315F49" bindchange="onRepeat" /></view>
+  <view wx:if="{{eventType === 'countdown'}}" class="field switch"><view>设置周期起始日期</view><switch checked="{{hasStart}}" color="#315F49" bindchange="onStart" /></view>
   <view wx:if="{{hasStart}}" class="field"><view>周期起始日期</view><picker mode="date" value="{{startDate}}" start="1900-01-01" end="2099-12-31" data-field="startDate" bindchange="onDate"><view class="value">{{startDate}}　›</view></picker></view>
-  <view class="field switch"><view>置顶显示</view><switch checked="{{isPinned}}" color="#315F49" bindchange="onPin" /></view>
+  <view wx:if="{{eventType === 'countup'}}" class="field switch"><view>展示周年节点<small>累计天数继续增长，并提示下一周年</small></view><switch checked="{{showAnniversary}}" color="#315F49" bindchange="onAnniversary" /></view>
   <view class="field"><view>备注（可选）</view><textarea value="{{note}}" maxlength="200" placeholder="写一点备注…" data-field="note" bindinput="onText" /></view>
   <view class="note">个人事件按自然日差值跟踪，同一天为0天。数据仅保存在当前设备。</view>
+  <button wx:if="{{id}}" class="delete-button" bindtap="onDelete"><text>删除</text></button>
   <button class="save" bindtap="onSave">保存</button></block></view>

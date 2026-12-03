@@ -1,8 +1,38 @@
-<view class="detail-page"><view wx:if="{{error}}" class="card error">{{error}}</view><block wx:else>
-  <view class="hero"><view class="title">{{title}}</view><view class="number">{{days}}<text> 天</text></view><view>{{status === '今天' ? '就是今天' : status === '还有' ? '距离目标还有' : '已经过去'}}</view><view class="date">{{date}} · {{weekday}}</view><view wx:if="{{progress}}" class="track"><view class="fill" style="width: {{progress.percent}}%"></view></view></view>
-  <view wx:if="{{progress}}" class="card"><view class="card-title">周期进度 {{progress.percent}}%</view><view class="muted">已过 {{progress.elapsed}} 天 · 剩余 {{progress.remaining}} 天 · 共 {{progress.total}} 天</view><view class="muted">{{progress.start}} 至 {{progress.end}}</view></view>
-  <view class="card"><view class="card-title">事件信息</view><view class="line"><text>原始日期</text><text>{{originalDate}}</text></view><view class="line"><text>分类</text><text>{{category}}</text></view><view class="line"><text>重复</text><text>{{repeat}}</text></view><view class="line"><text>来源</text><text>{{source}}</text></view><view wx:if="{{publicSource}}" class="line"><text>日期依据</text><text>{{publicSource}}</text></view><view wx:if="{{note}}" class="line"><text>备注</text><text>{{note}}</text></view></view>
-  <view class="actions" wx:if="{{!publicId}}"><button bindtap="onEdit">编辑</button><button wx:if="{{!isPinned}}" bindtap="onPin">置顶</button><button bindtap="onCopy">复制</button><button open-type="share">分享入口</button><button bindtap="onDelete" class="danger">删除</button></view>
-  <view class="actions" wx:else><button class="primary" bindtap="onAddPublic">添加到我的日子</button><button open-type="share">分享倒计时</button></view>
-  <view class="muted privacy">私人事件只在主动复制后由你决定发送内容；普通分享不含私人日期。</view>
-</block></view>
+<view class="detail-page">
+  <view wx:if="{{error}}" class="card error">{{error}}</view>
+  <block wx:else>
+    <countdown-event-card wx:if="{{cardEvent}}" event="{{cardEvent}}" variant="hero" size="detail" />
+
+    <view wx:if="{{progress}}" class="card progress-card">
+      <view class="card-heading"><text>周期进度</text><text class="progress-percent" style="color:{{theme.accentColor}}">{{progress.percent}}%</text></view>
+      <view class="track" style="background-color:{{theme.progressTrackColor}}"><view class="fill" style="width:{{progress.percent}}%;background-color:{{theme.progressFillColor}}"></view></view>
+      <view class="progress-caption"><text>已过 {{progress.elapsed}} 天</text><text>剩余 {{progress.remaining}} 天</text></view>
+    </view>
+
+    <view wx:if="{{cardEvent.anniversary}}" class="card anniversary-card">
+      <view class="anniversary-heading"><text>{{cardEvent.anniversary.title}}</text><text style="color:{{theme.accentColor}}">{{cardEvent.anniversary.isAnniversary ? '今天' : cardEvent.anniversary.days + '天后'}}</text></view>
+      <view class="anniversary-date">{{cardEvent.anniversary.dateLabel}}</view>
+      <view class="track" style="background-color:{{theme.progressTrackColor}}"><view class="fill" style="width:{{cardEvent.anniversary.percent}}%;background-color:{{theme.progressFillColor}}"></view></view>
+      <view class="muted">周年进度 {{cardEvent.anniversary.percent}}%</view>
+    </view>
+
+    <view class="card info-card">
+      <view class="line"><text>记录类型</text><text>{{eventType === 'countup' ? '正数日' : '倒数日'}}</text></view>
+      <view wx:if="{{eventType === 'countup'}}" class="line"><text>周年节点</text><text>{{cardEvent.anniversary ? '展示' : '关闭'}}</text></view>
+      <view class="line"><text>分类</text><text>{{category}}</text></view>
+      <view wx:if="{{eventType === 'countdown'}}" class="line"><text>重复</text><text>{{repeat}}</text></view>
+      <view wx:if="{{!publicId}}" class="line"><text>来源</text><text>{{source}}</text></view>
+      <view wx:if="{{publicId && publicSource}}" class="line"><text>日期依据</text><text>{{publicSource}}</text></view>
+      <view wx:if="{{note}}" class="line"><text>备注</text><text>{{note}}</text></view>
+    </view>
+
+    <view class="actions" wx:if="{{!publicId && !isShared}}">
+      <button bindtap="onEdit" aria-label="编辑事件"><text class="action-icon">✎</text><text>编辑</text></button>
+      <button class="pin-action {{isPinned ? 'selected' : ''}}" bindtap="onPin" aria-label="{{isPinned ? '取消置顶' : '置顶'}}" aria-pressed="{{isPinned}}"><view class="pin-shape"><view class="pin-head"></view><view class="pin-stem"></view></view><text>{{isPinned ? '取消置顶' : '置顶'}}</text></button>
+      <button bindtap="onOpenShare" class="primary" aria-label="分享事件"><text class="action-icon">↗</text><text>分享</text></button>
+    </view>
+    <view class="actions public-actions" wx:if="{{publicId}}"><button class="primary" bindtap="onAddPublic">添加到我的日子</button><button open-type="share">分享倒计时</button></view>
+  </block>
+
+  <view wx:if="{{sharePanelOpen}}" class="share-mask"><view class="share-panel"><view class="share-title">分享重要日子</view><view class="share-content">{{shareText}}</view><view class="share-privacy">发送后，对方会看到事件名称、日期和倒计时结果。只有你主动点击分享时才会发送；内容不会保存到对方的事件列表。</view><button class="share-copy" bindtap="onCopyShare">复制结果</button><button class="share-send" open-type="share">发送给微信好友</button><button class="share-cancel" bindtap="onCancelShare">取消</button></view></view>
+</view>

@@ -1,1 +1,8 @@
-<view class="list-page"><scroll-view scroll-x class="filters"><view class="filter-row"><view wx:for="{{categories}}" wx:key="id" class="chip {{filter === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="onFilter">{{item.label}}</view></view></scroll-view><view wx:if="{{error}}" class="empty">{{error}}</view><view wx:elif="{{!rows.length}}" class="empty">此分类暂无重要日子</view><view wx:for="{{rows}}" wx:key="id" class="item" data-id="{{item.id}}" bindtap="onDetail"><view class="row-icon {{item.categoryId}}"></view><view class="info"><view>{{item.isPinned ? '置顶 · ' : ''}}{{item.title}}</view><small>{{item.targetDate}}</small></view><view class="days">{{item.days}}<small>{{item.status === '今天' ? '今天' : item.status === '还有' ? '天后' : '天前'}}</small></view><view>›</view></view><button class="add" bindtap="onAdd">＋ 添加重要日子</button></view>
+<view class="manage-page">
+  <scroll-view scroll-x class="filters"><view class="filter-row"><view wx:for="{{categories}}" wx:key="id" class="chip {{filter === item.id ? 'active' : ''}}" style="{{filter === item.id ? 'background-color:#426B5A;color:#fff;' : item.selectedStyle}}" data-id="{{item.id}}" bindtap="onFilter">{{item.label}}</view></view></scroll-view>
+  <view wx:if="{{error}}" class="empty">{{error}}</view>
+  <view wx:elif="{{!rows.length}}" class="empty">此分类暂无重要日子</view>
+  <countdown-event-card wx:for="{{rows}}" wx:key="id" event="{{item}}" variant="row" interactive="{{true}}" bind:select="onDetail" />
+  <view class="add-link" bindtap="onAdd">＋ 添加重要日子</view>
+  <view class="privacy-note">重要日子仅保存在当前设备；清理小程序数据或更换设备可能丢失。</view>
+</view>

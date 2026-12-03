@@ -15,10 +15,11 @@ test("上报边界过滤额外数据、拒绝任意值、隔离平台异常", ()
 test("页面生命周期、重复参数、恢复和分享不重复记为有效计算", () => {
   let page: any, url = "";
   const events: string[] = [];
+  const business: Array<{ name: string; data: Record<string, string> }> = [];
   Object.assign(globalThis, {
     Page(config: any) { page = {...config, setData(data: object) { Object.assign(this.data, data); }}; },
     wx: {
-      reportEvent(name: string) { events.push(name); },
+      reportEvent(name: string, data: Record<string, string>) { events.push(name); if (name === "calculation_valid_complete") business.push({ name, data }); },
       redirectTo(options: {url:string}) { url = options.url; },
       getStorageSync() {}, removeStorageSync() {}, setStorageSync() {}, showToast() {},
       setClipboardData(options: {success():void}) { options.success(); },
@@ -31,6 +32,8 @@ test("页面生命周期、重复参数、恢复和分享不重复记为有效�
     const input = (value:string) => page.onAmountInput({detail:{value}});
     input("30"); input("30"); input("-1"); input("30");
     assert.equal(events.filter(e => e === "calculate_success").length, 2);
+    assert.equal(business.length, 2);
+    assert.ok(business.every((event) => event.data.calculator_mode === "offset"));
     assert.equal(events.filter(e => e === "calculate_error").length, 1);
     page.onModeTap({currentTarget:{dataset:{mode:"workday"}}});
     assert.equal(url,"/pages/workday/index");
@@ -42,6 +45,7 @@ test("页面生命周期、重复参数、恢复和分享不重复记为有效�
     page.onShareButtonTap();
     const share = page.onShareAppMessage({from:"button",target:{dataset:{intent:"result"}}});
     assert.match(share.path,/^\/pages\/offset\/index\?result=/);
+    assert.equal(events.filter((event) => event === "result_share_click").length, 1);
     assert.deepEqual(events.slice(-2), ["button_click","share_initiated"]);
   } finally {
     Reflect.deleteProperty(globalThis,"Page"); Reflect.deleteProperty(globalThis,"wx");
